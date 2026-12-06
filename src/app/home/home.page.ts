@@ -1,4 +1,5 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { Router } from '@angular/router';
 import {
   IonHeader,
   IonToolbar,
@@ -6,47 +7,20 @@ import {
   IonContent,
   IonButton,
 } from '@ionic/angular';
-import { Capacitor } from '@capacitor/core';
-import { BarcodeScanner } from '@capacitor-mlkit/barcode-scanning';
+import { AuthService } from '../core/auth/auth.service';
+import { CanDirective } from '../shared/directives/can.directive';
 
 @Component({
   selector: 'app-home',
   templateUrl: 'home.page.html',
-  styleUrls: ['home.page.scss'],
-  imports: [IonHeader, IonToolbar, IonTitle, IonContent, IonButton],
+  imports: [IonHeader, IonToolbar, IonTitle, IonContent, IonButton, CanDirective],
 })
 export class HomePage {
-  result = signal('');
-  error = signal('');
+  readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
 
-  async scan() {
-    this.error.set('');
-    this.result.set('');
-
-    if (!Capacitor.isNativePlatform()) {
-      this.error.set('El escáner solo funciona en la app nativa');
-      return;
-    }
-
-    try {
-      const perm = await BarcodeScanner.requestPermissions();
-      if (perm.camera !== 'granted' && perm.camera !== 'limited') {
-        this.error.set('Permiso de cámara denegado');
-        return;
-      }
-
-      const { available } =
-        await BarcodeScanner.isGoogleBarcodeScannerModuleAvailable();
-      if (!available) {
-        await BarcodeScanner.installGoogleBarcodeScannerModule();
-        this.error.set('Instalando el módulo de escaneo, reintenta en unos segundos');
-        return;
-      }
-
-      const { barcodes } = await BarcodeScanner.scan();
-      this.result.set(barcodes[0]?.rawValue ?? '(sin lectura)');
-    } catch (e: any) {
-      this.error.set(e?.message ?? String(e));
-    }
+  async logout(): Promise<void> {
+    await this.auth.signOut();
+    await this.router.navigateByUrl('/login', { replaceUrl: true });
   }
 }

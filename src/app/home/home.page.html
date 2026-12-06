@@ -1,18 +1,36 @@
 <ion-header>
   <ion-toolbar>
-    <ion-title>Prototipo C</ion-title>
+    <ion-title>POS</ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content class="ion-padding">
-  <ion-button expand="block" size="large" (click)="scan()">
-    Escanear código de barras
+  <p>Sesión: <strong>{{ auth.user()?.email }}</strong></p>
+
+  <h3>Membresías</h3>
+  <ul>
+    @for (m of auth.memberships(); track m.id) {
+      <li>
+        {{ m.role }} ·
+        {{ m.branch_id ? 'una sucursal' : 'todas las sucursales' }}
+      </li>
+    } @empty {
+      <li>Sin membresías</li>
+    }
+  </ul>
+
+  <h3>Permisos (prueba de la directiva)</h3>
+  <ion-button *appCan="'branches.manage'" color="primary">
+    Nueva sucursal (branches.manage)
+  </ion-button>
+  <ion-button *appCan="'sales.create'" color="success">
+    Nueva venta (sales.create)
+  </ion-button>
+  <ion-button *appCan="'audit.view'" color="medium">
+    Ver auditoría (audit.view)
   </ion-button>
 
-  @if (result()) {
-    <h2>Leído: {{ result() }}</h2>
-  }
-  @if (error()) {
-    <p style="color: red">{{ error() }}</p>
-  }
+  <ion-button class="ion-margin-top" expand="block" color="danger" fill="outline" (click)="logout()">
+    Cerrar sesión
+  </ion-button>
 </ion-content>

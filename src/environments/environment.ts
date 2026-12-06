@@ -1,16 +1,6 @@
-// This file can be replaced during build by using the `fileReplacements` array.
-// `ng build` replaces `environment.ts` with `environment.prod.ts`.
-// The list of file replacements can be found in `angular.json`.
-
 export const environment = {
   production: false,
+  supabaseUrl: 'https://bvjgxkykuafzdjvqvctl.supabase.co',
+  supabaseKey: 'sb_publishable_nmw9cMZGtQu4K8P5cxJj3A_zFC-10L7',
+  supabaseAnonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJ2amd4a3lrdWFmemRqdnF2Y3RsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUwMTMwMTYsImV4cCI6MjExMDU4OTAxNn0.E_d23YGP99oSH2v-B16u8DstBGF2Fk8IhNo72e7f3yE',
 };
-
-/*
- * For easier debugging in development mode, you can import the following file
- * to ignore zone related error stack frames such as `zone.run`, `zoneDelegate.invokeTask`.
- *
- * This import should be commented out in production mode because it will have a negative impact
- * on performance if an error is thrown.
- */
-// import 'zone.js/plugins/zone-error';  // Included with Angular CLI.
