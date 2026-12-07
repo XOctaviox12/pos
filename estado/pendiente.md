@@ -163,3 +163,7 @@ Revisar catálogo, sucursales, caja, equipo y bitácora con datos reales en escr
 ## Seguimiento por carpetas
 
 El rediseño ahora tiene cambios locales en todas las carpetas de páginas `features` y `home`, junto con tokens en `shared` y el shell de `app.component`. `core` conserva lógica sin interfaz. Falta capturar/revisar cada ruta en móvil/tablet/escritorio con datos de prueba; confirmar también contraste y tamaños de toque en hardware.
+
+## Navegación lateral y estilos de referencia
+
+Validar con cuentas de permisos distintos que la barra lateral oculte módulos no habilitados y que los enlaces respeten el cambio de sucursal. Revisar viewport 901/900 px, redimensionar Electron, probar login/logout, impresión del ticket y navegación con teclado. Confirmar que en móvil se llega a todos los módulos desde Inicio y que la navegación desktop no cubre contenido.

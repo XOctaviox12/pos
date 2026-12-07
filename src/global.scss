@@ -2286,3 +2286,378 @@ ion-content main.audit-page .load-more {
     padding: 9px;
   }
 }
+
+/* Persistent desktop navigation inspired by the administration reference. */
+.workspace-sidebar {
+  z-index: 30;
+  display: flex;
+  min-width: 0;
+  height: 100%;
+  flex-direction: column;
+  padding: 23px 14px 14px;
+  color: #e8eeff;
+  background:
+    radial-gradient(ellipse at 4% 0%, rgb(60 104 206 / 25%), transparent 20rem),
+    linear-gradient(165deg, #0c1530 0%, #111d3c 56%, #14294b 100%);
+  box-shadow: 10px 0 32px rgb(17 31 68 / 10%);
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 2px 10px 20px;
+  color: #fff;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  text-decoration: none;
+}
+
+.sidebar-brand > span:last-child > span {
+  color: #8cb5ff;
+}
+
+.sidebar-brand small {
+  display: block;
+  margin-top: 3px;
+  color: #8798bd;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.sidebar-brand-mark {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  place-items: center;
+  color: #fff;
+  background: linear-gradient(145deg, #3f79ec, #7259dd);
+  border: 1px solid rgb(255 255 255 / 15%);
+  border-radius: 13px 13px 13px 4px;
+  box-shadow: 0 8px 20px rgb(54 97 199 / 30%);
+}
+
+.sidebar-context {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+  margin: 0 3px 18px;
+  padding: 12px 11px;
+  color: #e8eeff;
+  background: rgb(255 255 255 / 6%);
+  border: 1px solid rgb(255 255 255 / 9%);
+  border-radius: 13px;
+}
+
+.context-indicator {
+  width: 9px;
+  height: 9px;
+  flex: none;
+  background: #49d18d;
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px rgb(73 209 141 / 12%);
+}
+
+.sidebar-context > span:last-child,
+.user-chip > span:last-child {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+
+.sidebar-context strong,
+.user-chip strong {
+  overflow: hidden;
+  color: #f5f7ff;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sidebar-context small,
+.user-chip small {
+  overflow: hidden;
+  color: #94a3c4;
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sidebar-nav {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 3px 12px;
+  scrollbar-color: #314269 transparent;
+  scrollbar-width: thin;
+}
+
+.nav-section-label {
+  margin: 17px 10px 7px;
+  color: #7586aa;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+}
+
+.nav-link {
+  display: flex;
+  min-height: 42px;
+  align-items: center;
+  gap: 11px;
+  padding: 0 11px;
+  color: #bac6e0;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    color 160ms ease,
+    background 160ms ease,
+    transform 160ms ease;
+}
+
+.nav-link:hover {
+  color: #fff;
+  background: rgb(255 255 255 / 7%);
+  transform: translateX(2px);
+}
+
+.nav-link.is-active {
+  color: #fff;
+  background: linear-gradient(100deg, #356edf, #4e61ca);
+  border-color: rgb(255 255 255 / 12%);
+  box-shadow: 0 7px 17px rgb(37 78 176 / 26%);
+}
+
+.nav-icon {
+  display: grid;
+  width: 25px;
+  height: 25px;
+  flex: none;
+  place-items: center;
+  color: #93baff;
+  background: rgb(91 135 220 / 13%);
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.nav-link.is-active .nav-icon {
+  color: #fff;
+  background: rgb(255 255 255 / 16%);
+}
+
+.sidebar-footer {
+  display: grid;
+  gap: 10px;
+  margin-top: auto;
+  padding: 13px 4px 0;
+  border-top: 1px solid rgb(255 255 255 / 9%);
+}
+
+.user-chip {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 9px;
+  padding: 4px 6px;
+}
+
+.user-avatar {
+  display: grid;
+  width: 31px;
+  height: 31px;
+  flex: none;
+  place-items: center;
+  color: #d8e4ff;
+  background: linear-gradient(145deg, #3f5eaa, #7156bd);
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.sidebar-logout {
+  display: flex;
+  min-height: 40px;
+  align-items: center;
+  gap: 9px;
+  padding: 0 10px;
+  color: #b8c4dc;
+  background: transparent;
+  border: 1px solid rgb(255 255 255 / 8%);
+  border-radius: 10px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.sidebar-logout:hover {
+  color: #fff;
+  background: rgb(226 83 73 / 14%);
+  border-color: rgb(226 83 73 / 26%);
+}
+
+.workspace-stage {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.workspace-stage > ion-router-outlet {
+  width: 100%;
+  height: 100%;
+}
+
+/* Shared chrome and light admin surfaces from the references. */
+ion-content main[class]:not([data-style-scope]) .page-heading,
+ion-content main[class]:not([data-style-scope]) .sales-heading,
+ion-content main[class]:not([data-style-scope]) .inventory-heading,
+ion-content main[class]:not([data-style-scope]) > .page-heading {
+  border-left: 4px solid var(--module-accent, var(--pos-blue));
+  background: linear-gradient(105deg, #fff 0%, #f7f9fd 100%);
+}
+
+ion-content main[class]:not([data-style-scope]) .form-panel,
+ion-content main[class]:not([data-style-scope]) .movement-form,
+ion-content main[class]:not([data-style-scope]) .purchase-card,
+ion-content main[class]:not([data-style-scope]) .cash-card,
+ion-content main[class]:not([data-style-scope]) .report-card,
+ion-content main[class]:not([data-style-scope]) .history-card {
+  border-radius: 16px;
+  box-shadow: 0 9px 25px rgb(27 48 82 / 7%);
+}
+
+ion-content main.dashboard .module-card {
+  position: relative;
+  min-height: 205px;
+  overflow: hidden;
+  border-top: 3px solid #536de0;
+  background: linear-gradient(145deg, #fff, #f5f8ff);
+}
+
+ion-content main.dashboard .module-card:nth-child(4n + 2) {
+  border-top-color: #24a45a;
+  background: linear-gradient(145deg, #fff, #f1fbf4);
+}
+
+ion-content main.dashboard .module-card:nth-child(4n + 3) {
+  border-top-color: #ed9b16;
+  background: linear-gradient(145deg, #fff, #fff9ed);
+}
+
+ion-content main.dashboard .module-card:nth-child(4n) {
+  border-top-color: #a04fc2;
+  background: linear-gradient(145deg, #fff, #fbf4ff);
+}
+
+ion-content main.dashboard .module-card ion-button {
+  --background: #edf2ff;
+  --color: #3b61bb;
+  --border-color: #d7e2ff;
+  min-height: 43px;
+  font-weight: 750;
+}
+
+ion-content main.sales-shell .product-panel {
+  border-top-color: #259957;
+  background: linear-gradient(150deg, #fff, #f3fbf5);
+}
+
+ion-content main.sales-shell .product-tile {
+  position: relative;
+  overflow: hidden;
+  min-height: 112px;
+  padding: 14px;
+  background: linear-gradient(150deg, #fff, #f5fbf6);
+  border: 1px solid #dcefe1;
+  border-bottom: 3px solid #37a964;
+  border-radius: 13px;
+  box-shadow: 0 4px 13px rgb(33 105 58 / 5%);
+}
+
+ion-content main.sales-shell .product-tile:nth-child(4n + 2) {
+  border-bottom-color: #2997b5;
+}
+
+ion-content main.sales-shell .product-tile:nth-child(4n + 3) {
+  border-bottom-color: #8c66d5;
+}
+
+ion-content main.sales-shell .product-tile:nth-child(4n) {
+  border-bottom-color: #e3a12b;
+}
+
+ion-content main.sales-shell .product-tile strong {
+  color: #24364a;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+ion-content main.sales-shell .checkout-panel {
+  border-top-color: #536de0;
+}
+
+ion-content main.sales-shell .checkout-panel ion-button[expand='block'] {
+  --background: linear-gradient(100deg, #219653, #32b66a);
+  --background-hover: #178247;
+  --border-radius: 12px;
+  min-height: 52px;
+  box-shadow: 0 9px 19px rgb(33 150 83 / 21%);
+  font-size: 14px;
+}
+
+ion-content main.report-page .metric {
+  border-top: 3px solid #416fd3;
+}
+
+ion-content main.report-page .metric:nth-child(4n + 2) {
+  border-top-color: #20a66a;
+}
+
+ion-content main.report-page .metric:nth-child(4n + 3) {
+  border-top-color: #ed9b16;
+}
+
+ion-content main.report-page .metric:nth-child(4n) {
+  border-top-color: #a04fc2;
+}
+
+@media (max-width: 900px) {
+  .workspace-sidebar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-link {
+    transition: none;
+  }
+}
+
+@media print {
+  .workspace-sidebar {
+    display: none !important;
+  }
+
+  .pos-frame.with-sidebar {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .workspace-stage,
+  .workspace-stage > ion-router-outlet {
+    position: static;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+}

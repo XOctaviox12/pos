@@ -4,10 +4,10 @@
   padding: 24px;
 }
 .pin-card {
-  border-top: 4px solid #3876d8;
   display: grid;
   gap: 14px;
   border: 1px solid var(--ion-color-light-shade);
+  border-top: 4px solid #3876d8;
   border-radius: 16px;
   padding: 24px;
   background: var(--ion-card-background, #fff);
@@ -16,8 +16,8 @@
   margin: 0;
 }
 .eyebrow {
-  color: #3876d8;
   color: var(--ion-color-medium);
+  color: #3876d8;
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.08em;

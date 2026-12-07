@@ -401,3 +401,15 @@ Se trasladó parte de la identidad visual a los archivos propios de las vistas p
 - `home/home.page.scss`, `app.component.scss/html/ts` y `shared/pos-design-tokens.scss` completan panel, shell y tokens comunes; `global.scss` carga el token compartido y mantiene animaciones/responsive entre módulos.
 
 Verificación: `npx prettier` en hojas/componente; `git diff --check`; `npm run build` terminó con código 0. Continúan advertencias Browserslist y presupuestos SCSS; login queda a 3.95 kB, bajo el error de 4 kB. No se ejecutaron pruebas automatizadas ni recorrido visual en dispositivos. La carpeta `core` contiene servicios/guards y no vistas, por eso no se añadieron estilos allí.
+
+## Composición visual basada en referencias · 6 de diciembre de 2026
+
+Se combinó el panel administrativo oscuro, el dashboard azul con tarjetas KPI de varios acentos y el punto de venta verde/táctil en un sistema único:
+
+- Se añadió navegación lateral persistente en escritorio/tablet ancha desde `src/app/app.component.html` y `app.component.ts`. Agrupa operación y administración, identifica negocio/sucursal y muestra accesos según permisos y módulos activos de la sucursal; incluye sesión y cierre.
+- El lateral se oculta por debajo de 900 px para dejar el área de trabajo completa en teléfono/tablet compacta. En esas pantallas se mantiene el regreso al inicio de los encabezados existentes y los accesos del dashboard. La impresión oculta navegación.
+- Tokens compartidos en `src/app/shared/pos-design-tokens.scss`: navy, azul, verde de acción, superficies y acentos de indicadores.
+- El dashboard distingue los módulos con tarjetas en azul, verde, ámbar y violeta. Reportes marcan KPIs con los mismos acentos. En ventas, el catálogo usa tarjetas verdes/táctiles y el botón de cobro queda verde, grande y destacado.
+- Las vistas administrativas y operativas conservan superficies claras con bordes/acento de módulo, dentro del marco lateral navy. No se añadieron métricas ficticias: inicio mantiene accesos funcionales y los KPIs que usan reportes provienen de datos existentes.
+- Archivos: `src/app/app.component.html`, `src/app/app.component.ts`, `src/app/app.component.scss`, `src/app/shared/pos-design-tokens.scss`, `src/global.scss` y estilos locales previamente documentados.
+- Verificación: Prettier, `git diff --check` y `npm run build` pasaron. Siguen advertencias de Browserslist y presupuestos SCSS (ninguno supera el error de 4 kB). Falta una revisión visual con sesión activa y tamaños físicos para verificar layout, navegación y contraste.

@@ -70,3 +70,7 @@ Se diseñaron con estilos específicos catálogo, sucursales, caja, equipo y bit
 ## Estilos locales por carpeta · 6 de diciembre de 2026
 
 El usuario señaló que solo veía cambios globales. Se añadieron ahora estilos/paletas en cada hoja local de `features`, `home`, `shared` y `app.component`; cada ruta figura como modificada desde su carpeta. Prettier, `git diff --check` y build pasaron. La inspección visual en dispositivo continúa pendiente. Véase [implementado](implementado.md) y [pendiente](pendiente.md).
+
+## Composición azul, navy y verde · 6 de diciembre de 2026
+
+Se añadieron lateral persistente filtrado por permisos para escritorio, dashboard colorido y acción de cobro verde; el lateral se adapta a tablet/teléfono y se excluye al imprimir. Build Angular pasó. Revisar permisos y tamaños en sesión real. Ver [implementado](implementado.md) y [pendiente](pendiente.md).

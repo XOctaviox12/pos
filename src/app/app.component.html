@@ -1,3 +1,60 @@
 <ion-app class="pos-app">
-  <ion-router-outlet></ion-router-outlet>
+  <div class="pos-frame" [class.with-sidebar]="showWorkspace()">
+    @if (showWorkspace()) {
+      <aside class="workspace-sidebar" aria-label="Navegación principal">
+        <a class="sidebar-brand" routerLink="/home">
+          <span class="sidebar-brand-mark">P</span>
+          <span>Punto<span>Uno</span><small>GESTIÓN MULTISUCURSAL</small></span>
+        </a>
+        <div class="sidebar-context">
+          <span class="context-indicator"></span>
+          <span
+            ><strong>{{ auth.activeBranch()?.name || 'Sucursal' }}</strong
+            ><small>{{ auth.activeOrganization()?.name || 'Mi negocio' }}</small></span
+          >
+        </div>
+        <nav class="sidebar-nav">
+          <a
+            class="nav-link"
+            routerLink="/home"
+            routerLinkActive="is-active"
+            [routerLinkActiveOptions]="{ exact: true }"
+          >
+            <span class="nav-icon">⌂</span><span>Inicio</span>
+          </a>
+          @if (operationalItems().length) {
+            <p class="nav-section-label">OPERACIÓN</p>
+            @for (item of operationalItems(); track item.key) {
+              <a class="nav-link" [routerLink]="item.path" routerLinkActive="is-active">
+                <span class="nav-icon">{{ item.icon }}</span><span>{{ item.label }}</span>
+              </a>
+            }
+          }
+          @if (administrationItems().length) {
+            <p class="nav-section-label">ADMINISTRACIÓN</p>
+            @for (item of administrationItems(); track item.key) {
+              <a class="nav-link" [routerLink]="item.path" routerLinkActive="is-active">
+                <span class="nav-icon">{{ item.icon }}</span><span>{{ item.label }}</span>
+              </a>
+            }
+          }
+          <a class="nav-link" routerLink="/pin" routerLinkActive="is-active">
+            <span class="nav-icon">◎</span><span>PIN personal</span>
+          </a>
+        </nav>
+        <div class="sidebar-footer">
+          <div class="user-chip">
+            <span class="user-avatar">{{ (auth.user()?.email || 'U').slice(0, 1).toLocaleUpperCase('es-MX') }}</span>
+            <span
+              ><strong>Sesión activa</strong><small>{{ auth.user()?.email }}</small></span
+            >
+          </div>
+          <button type="button" class="sidebar-logout" (click)="logout()"><span>↪</span> Cerrar sesión</button>
+        </div>
+      </aside>
+    }
+    <main class="workspace-stage">
+      <ion-router-outlet></ion-router-outlet>
+    </main>
+  </div>
 </ion-app>

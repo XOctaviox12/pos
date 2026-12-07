@@ -6,15 +6,15 @@
   gap: 18px;
 }
 .purchase-card {
-  border-top: 3px solid #d69a2d;
   border: 1px solid var(--ion-color-light-shade);
+  border-top: 3px solid #d69a2d;
   border-radius: 16px;
   background: var(--ion-card-background, #fff);
   padding: 20px;
 }
 .eyebrow {
-  color: #b67d1e;
   color: var(--ion-color-medium);
+  color: #b67d1e;
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.08em;
