@@ -4,6 +4,7 @@
   padding: 24px;
 }
 .history-card {
+  border-top: 3px solid #a04fc2;
   border: 1px solid var(--ion-color-light-shade);
   border-radius: 16px;
   padding: 20px;
@@ -29,6 +30,7 @@
   color: var(--ion-color-medium);
 }
 .sale-total {
+  color: #8243a0;
   display: grid;
   justify-items: end;
   gap: 4px;

@@ -1,7 +1,7 @@
 :host {
-  --ink: #172a24;
-  --muted: #718078;
-  --line: #e5ebe7;
+  --ink: #172b35;
+  --muted: #697b89;
+  --line: #e0e8ef;
   display: block;
   color: var(--ink);
 }
@@ -36,7 +36,7 @@ ion-title {
 }
 .eyebrow {
   margin: 0 0 8px;
-  color: #70857a;
+  color: #63769b;
   font-size: 10px;
   font-weight: 750;
   letter-spacing: 0.14em;
@@ -84,8 +84,8 @@ h1 {
   height: 42px;
   margin: auto;
   place-items: center;
-  color: #176145;
-  background: #e9f4ed;
+  color: #63769b;
+  background: #eef1f8;
   border-radius: 12px;
 }
 .audit-list {
@@ -110,8 +110,8 @@ h1 {
   height: 34px;
   flex: none;
   place-items: center;
-  color: #246345;
-  background: #edf4ee;
+  color: #63769b;
+  background: #eef1f8;
   border-radius: 10px;
   font-size: 20px;
   font-weight: 700;

@@ -96,7 +96,7 @@ import { AuthService } from '../../core/auth/auth.service';
         display: block;
       }
       ion-content {
-        --background: #f5f7f5;
+        --background: #f5f7fc;
       }
       .login-layout {
         min-height: 100%;
@@ -113,7 +113,7 @@ import { AuthService } from '../../core/auth/auth.service';
         min-height: 100vh;
         padding: 42px clamp(36px, 7vw, 104px) 30px;
         color: #f3f7f2;
-        background: linear-gradient(145deg, #173d2f 0%, #0f3025 58%, #0a241d 100%);
+        background: linear-gradient(145deg, #14234e 0%, #253c86 55%, #126e7c 100%);
       }
       .login-story::before {
         content: '';
@@ -136,7 +136,7 @@ import { AuthService } from '../../core/auth/auth.service';
         height: 420px;
         top: 18%;
         right: -120px;
-        background: #9cca8730;
+        background: #4ddfc442;
         filter: blur(100px);
         border-radius: 50%;
       }
@@ -150,7 +150,7 @@ import { AuthService } from '../../core/auth/auth.service';
         letter-spacing: -0.04em;
       }
       .brand-light {
-        color: #a9c6ae;
+        color: #9ff1dc;
         font-weight: 450;
       }
       .brand-mark {
@@ -158,8 +158,8 @@ import { AuthService } from '../../core/auth/auth.service';
         width: 36px;
         height: 36px;
         place-items: center;
-        color: #173d2f;
-        background: #c8e3bd;
+        color: #263d87;
+        background: linear-gradient(145deg, #d7fff4, #b5cdfd);
         border-radius: 12px 12px 12px 4px;
         font-size: 19px;
         font-weight: 850;
@@ -171,7 +171,7 @@ import { AuthService } from '../../core/auth/auth.service';
       .story-kicker,
       .login-kicker {
         margin: 0 0 18px;
-        color: #acd0ae;
+        color: #9ff1dc;
         font-size: 10px;
         font-weight: 800;
         letter-spacing: 0.17em;
@@ -183,7 +183,7 @@ import { AuthService } from '../../core/auth/auth.service';
         letter-spacing: -0.065em;
       }
       .story-copy h1 em {
-        color: #bbd4b6;
+        color: #9ff1dc;
         font-family: Georgia, serif;
         font-weight: 400;
       }
@@ -204,7 +204,7 @@ import { AuthService } from '../../core/auth/auth.service';
         gap: 15px;
       }
       .story-points > div > span {
-        color: #a8c7a9;
+        color: #9ff1dc;
         font-size: 10px;
         font-weight: 800;
         letter-spacing: 0.12em;
@@ -230,11 +230,6 @@ import { AuthService } from '../../core/auth/auth.service';
         font-weight: 700;
         letter-spacing: 0.15em;
       }
-      .story-footer span,
-      .login-legal span {
-        padding: 0 6px;
-        color: #86ad88;
-      }
       .login-side {
         display: flex;
         flex-direction: column;
@@ -247,18 +242,18 @@ import { AuthService } from '../../core/auth/auth.service';
       }
       .mobile-brand {
         display: none;
-        color: #173d2f;
+        color: #263d87;
       }
       .mobile-brand .brand-mark {
-        background: #d6ebd0;
+        background: linear-gradient(145deg, #d7fff4, #b5cdfd);
       }
       .login-kicker {
         margin: 0 0 9px;
-        color: #66866f;
+        color: #536dc2;
       }
       .login-card h2 {
         margin: 0;
-        color: #1c3027;
+        color: #1d2b4d;
         font-size: 34px;
         font-weight: 750;
         letter-spacing: -0.055em;
@@ -278,11 +273,11 @@ import { AuthService } from '../../core/auth/auth.service';
       }
       .login-input {
         --background: #fff;
-        --border-color: #dfe7e1;
-        --border-radius: 10px;
+        --border-color: #dce4f2;
+        --border-radius: 12px;
         --padding-start: 13px;
         --padding-end: 13px;
-        --highlight-color-focused: #176b4b;
+        --highlight-color-focused: #536de0;
         margin-bottom: 19px;
         font-size: 13px;
       }
@@ -293,10 +288,10 @@ import { AuthService } from '../../core/auth/auth.service';
         margin-top: 1px;
       }
       .login-submit {
-        --background: #176b4b;
-        --background-hover: #125c40;
-        --border-radius: 10px;
-        min-height: 47px;
+        --background: linear-gradient(100deg, #536de0, #397fbd);
+        --background-hover: #425bc6;
+        --border-radius: 12px;
+        min-height: 50px;
         margin: 8px 0 0;
         font-size: 12px;
         font-weight: 700;
@@ -320,11 +315,6 @@ import { AuthService } from '../../core/auth/auth.service';
         color: #7f8d84;
         text-align: center;
         font-size: 10px;
-      }
-      .secure-note span {
-        margin-right: 6px;
-        color: #33805b;
-        font-size: 8px;
       }
       .login-legal {
         margin-top: 40px;

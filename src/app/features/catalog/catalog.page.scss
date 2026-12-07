@@ -1,7 +1,7 @@
 :host {
-  --ink: #172a24;
-  --muted: #718078;
-  --line: #e5ebe7;
+  --ink: #172b35;
+  --muted: #697b89;
+  --line: #e0e8ef;
   display: block;
   color: var(--ink);
 }
@@ -37,7 +37,7 @@ ion-title {
 }
 .eyebrow {
   margin: 0 0 7px;
-  color: #70857a;
+  color: #8258df;
   font-size: 10px;
   font-weight: 750;
   letter-spacing: 0.12em;
@@ -111,8 +111,8 @@ h1 {
   cursor: pointer;
 }
 .tabs button.selected {
-  color: #176145;
-  border-color: #278151;
+  color: #8258df;
+  border-color: #8258df;
   font-weight: 700;
 }
 .form-panel {
@@ -176,8 +176,8 @@ h1 {
 }
 .import-button {
   padding: 11px 13px;
-  color: #315b43;
-  border: 1px solid #d7e3da;
+  color: #7044ba;
+  border: 1px solid #e1d2f5;
   border-radius: 8px;
   font-size: 11px;
   cursor: pointer;
@@ -206,8 +206,8 @@ h1 {
   height: 36px;
   flex: none;
   place-items: center;
-  color: #176145;
-  background: #e9f4ed;
+  color: #8258df;
+  background: #f2edff;
   border-radius: 10px;
   font-weight: 750;
 }

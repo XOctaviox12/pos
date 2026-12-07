@@ -143,3 +143,23 @@ Inventario, turnos de caja, reportes, historial/recibos, PIN personal, recepció
 - Se mejoraron globalmente las vistas y se creó un inicio de sesión nuevo, pero aún falta revisión humana/visual de cada ruta a distintos anchos: inicio, catálogo, venta, inventario, caja, comandas, compras, historial, reportes, sucursales, equipo y auditoría.
 - Verificar diálogos, tablas largas, mensajes vacíos/error/carga, contraste y navegación táctil con el flujo real conectado. La compilación correcta no verifica la experiencia visual ni los datos de Supabase.
 - Resolver la advertencia del presupuesto de estilos Angular del login (3.98 kB frente a 2 kB) y evaluar presupuestos de otras páginas; revisar la lista de navegadores antiguos en Browserslist.
+
+## Revisión visual multidispositivo del nuevo tema · 6 de diciembre de 2026
+
+- Recorrer cada módulo en 320/375 px, teléfono grande, tablet vertical/horizontal, escritorio y ventana Electron redimensionada. Confirmar que encabezados, tabs, filtros, tablas, pagos y diálogos no creen scroll horizontal accidental.
+- Revisar contraste del hero índigo del inicio, tarjetas por módulo, estados de éxito/error/pendiente y los acentos de catálogo, sucursales, equipo, auditoría, inventario, venta, comandas, compras, reportes, caja, historial y PIN.
+- Confirmar funcionamiento sin hover en pantallas táctiles y con `prefers-reduced-motion`; probar las animaciones con listas grandes para que no distraigan durante cobro/cocina.
+- Verificar `color-mix()` y `backdrop-filter` en las versiones mínimas de Safari/WebView definidas por el producto; en motores antiguos se espera que se omitan esos realces decorativos.
+- Resolver advertencias de presupuestos Angular de estilos (incluido el login) y actualizar Browserslist según la matriz de dispositivos objetivo.
+
+## Vistas operativas de segunda pasada
+
+Pendiente inspeccionar con usuario/sucursal de prueba el login, PIN, inventario, órdenes/cocina, compras, reportes, ventas e historial a 320/375 px, tablet, web y ventana Electron. En especial revisar estados sin datos/error/guardado, contenido largo y scroll de checkout/historial. Las animaciones no se han evaluado con impresoras/dispositivos táctiles reales.
+
+## Verificación de las vistas restantes
+
+Revisar catálogo, sucursales, caja, equipo y bitácora con datos reales en escritorio, tablet y móvil. Confirmar que formularios extensos, permisos, botones de acción, etiquetas, filtros y listas largas no generen desbordamiento; probar caja táctil sin hover y bitácora con texto largo.
+
+## Seguimiento por carpetas
+
+El rediseño ahora tiene cambios locales en todas las carpetas de páginas `features` y `home`, junto con tokens en `shared` y el shell de `app.component`. `core` conserva lógica sin interfaz. Falta capturar/revisar cada ruta en móvil/tablet/escritorio con datos de prueba; confirmar también contraste y tamaños de toque en hardware.

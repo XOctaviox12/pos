@@ -357,3 +357,47 @@ También se hizo idempotente el reemplazo en `20261225000000_branch_inventory_tr
 - Archivos principales de este bloque: `src/app/features/auth/login.page.ts` y `src/global.scss`. La importación CSV y módulos funcionales de iteraciones anteriores siguen descritos en sus secciones previas.
 - Verificación: `npx prettier --write src/app/features/auth/login.page.ts src/global.scss`; `git diff --check`; `npm run build` completó con código 0. Quedan las advertencias de Browserslist antiguo y presupuestos de estilos por componente (incluido el login); no impiden compilar.
 - Límite de verificación: no se hizo recorrido visual manual de todas las rutas con datos reales ni se compararon capturas en escritorio/tablet/teléfono. Consultar [pendiente](pendiente.md).
+
+## Rediseño visual para todas las pantallas y plataformas · 6 de diciembre de 2026
+
+- Se amplió el tema global con paleta más viva (índigo/azul, turquesa, violeta, coral, ámbar y verde), fondos ambientales, tarjetas con jerarquía y estados interactivos animados.
+- Cada módulo tiene ahora un color acento propio: inicio, catálogo, sucursales, equipo, bitácora, inventario, ventas, comandas, compras, reportes, caja, historial y PIN. Se agregaron clases explícitas de módulo para catálogo, sucursales, equipo y auditoría.
+- Se añadieron transiciones al entrar a cada vista, aparición escalonada de tarjetas, elevación suave al pasar el cursor y respuesta táctil al pulsar. El sistema respeta la preferencia de movimiento reducido ya definida.
+- Se revisaron puntos de quiebre para teléfono (incluidos 320–380 px), tablet, escritorio y monitores amplios: formularios apilables, tarjetas de dos columnas, tabs desplazables, botones táctiles y límites de ancho cómodos. Se conservan áreas seguras inferiores en móviles.
+- Las reglas globales usan selectores de mayor especificidad para atravesar el encapsulado CSS de Angular en los componentes Ionic.
+- Archivos: `src/global.scss`, `src/theme/variables.scss`; se añadieron las clases de raíz `catalog-page`, `branches-page`, `staff-page` y `audit-page` en sus respectivos HTML.
+- Verificación: Prettier en los archivos modificados, `npm run build` terminó con código 0 y `git diff --check` sin errores. Persisten advertencias de Browserslist y presupuestos SCSS; no bloquean el build.
+- Falta inspección visual interactiva en resoluciones y dispositivos reales y validar los recorridos de impresión/táctiles; el build no confirma esas condiciones. La capa de animación es decorativa y no cambia las operaciones del POS.
+
+## Vistas pendientes completadas en rediseño · 6 de diciembre de 2026
+
+Se reforzaron específicamente las pantallas indicadas por el usuario: login/auth, inventario, órdenes/cocina, compras, reportes, ventas, historial de ventas, PIN/seguridad, inicio y shell `app.component`. El login ahora usa un panel índigo/teal, tarjeta de acceso elevada, foco visual en campos y animación de entrada. Inventario prioriza existencias/movimientos; comandas destacan compositor, cola y estados; compras usan jerarquía cálida; reportes elevan KPIs; ventas separa catálogo y cobro; historial diferencia recibos/devoluciones; PIN tiene una superficie enfocada. El inicio conserva contexto de negocio/sucursal con hero y módulos; `app.component` define fondo, ancho mínimo móvil, overflow horizontal y shell Ionic.
+
+Se verificó la cascada del login con Angular encapsulado y se ajustó con selectores globales más específicos. Los estilos respetan `prefers-reduced-motion` y consideran área segura móvil. Archivos: `src/global.scss`, `src/app/app.component.html`, `src/app/app.component.scss`, `src/app/app.component.ts`. `npm run build` finalizó con código 0 y `git diff --check` pasó; permanecen avisos de Browserslist y budgets de SCSS. El build no sustituye la revisión visual en hardware real.
+
+## Vistas restantes del POS · 6 de diciembre de 2026
+
+Se completó la segunda pasada visual para catálogo, sucursales, caja, equipo y bitácora, que el usuario señaló como aún faltantes. Catálogo ahora organiza productos/categorías en cuadrículas fluidas y destaca la búsqueda/sincronización/importación. Sucursales y equipo usan tarjetas con acciones y metadatos legibles. Caja separa apertura, entradas/retiros, arqueo y movimientos. Bitácora organiza filtros y eventos en una secuencia escaneable. Los estilos están en `src/global.scss` y reutilizan sus clases de página existentes.
+
+Verificación: Prettier y `git diff --check` pasaron; `npm run build` finalizó con código 0. Se mantienen advertencias conocidas de Browserslist y presupuestos SCSS. Sigue pendiente inspección manual a varios anchos/dispositivos y de estados con datos reales; véase [pendiente](pendiente.md).
+
+## Estilos locales por módulo · 6 de diciembre de 2026
+
+Se trasladó parte de la identidad visual a los archivos propios de las vistas para que el trabajo se refleje dentro de sus carpetas, además del tema común:
+
+- `features/auth/login.page.ts`: colores de marca índigo/teal en el panel de acceso, campos y botón.
+- `features/audit/audit.page.scss`: acentos azul gris y tono de bitácora.
+- `features/branches/branches.page.scss`: acentos azules para configuración multi-sucursal.
+- `features/cash/cash.page.scss`: superficie y estados de caja en verde financiero.
+- `features/catalog/catalog.page.scss`: acentos violeta para organización del catálogo.
+- `features/inventory/inventory.page.scss`: paleta teal para existencias.
+- `features/orders/orders.page.scss`: paleta cálida para comandas.
+- `features/purchases/purchases.page.scss`: acento ámbar para compras.
+- `features/reports/reports.page.scss`: acento azul para indicadores.
+- `features/sales/sales.page.scss`: acento teal para cobro.
+- `features/sales-history/sales-history.page.scss`: acento violeta para recibos/devoluciones.
+- `features/security/pin.page.scss`: acento azul para el PIN.
+- `features/staff/staff.page.scss`: acento rosa para equipo/roles.
+- `home/home.page.scss`, `app.component.scss/html/ts` y `shared/pos-design-tokens.scss` completan panel, shell y tokens comunes; `global.scss` carga el token compartido y mantiene animaciones/responsive entre módulos.
+
+Verificación: `npx prettier` en hojas/componente; `git diff --check`; `npm run build` terminó con código 0. Continúan advertencias Browserslist y presupuestos SCSS; login queda a 3.95 kB, bajo el error de 4 kB. No se ejecutaron pruebas automatizadas ni recorrido visual en dispositivos. La carpeta `core` contiene servicios/guards y no vistas, por eso no se añadieron estilos allí.

@@ -54,3 +54,19 @@ Al completar trabajo, actualiza ambos documentos con la fecha, archivos/migracio
 ## Actualización visual · 6 de diciembre de 2026
 
 Se diseñó el login y se añadieron tratamientos visuales específicos por vista/módulo, con responsive para móvil/tablet. `npm run build` terminó con código 0. Persisten advertencias de Browserslist y presupuesto SCSS; la revisión visual interactiva completa sigue pendiente. Detalles en [implementado](implementado.md) y [pendiente](pendiente.md).
+
+## Tema visual multidispositivo · 6 de diciembre de 2026
+
+Se añadió identidad cromática por módulo, fondos con acentos, animaciones cortas de entrada e interacción y ajustes responsive para teléfono/tablet/escritorio. Prettier, compilación Angular y diff check pasaron. Sigue pendiente validar visualmente cada ruta en tamaños y hardware reales; ver [implementado](implementado.md) y [pendiente](pendiente.md).
+
+## Segunda pasada de pantallas · 6 de diciembre de 2026
+
+Se completó la capa visual específica de login/auth, inventario, órdenes, compras, reportes, ventas, historial, PIN/seguridad, inicio y shell de `app.component`; compilación Angular correcta. La verificación física de resoluciones sigue pendiente. Más detalle en [implementado](implementado.md) y [pendiente](pendiente.md).
+
+## Segunda pasada de vistas restantes · 6 de diciembre de 2026
+
+Se diseñaron con estilos específicos catálogo, sucursales, caja, equipo y bitácora; build Angular terminó con código 0. Pendiente recorrido visual multidispositivo con datos reales. Detalles en [implementado](implementado.md) y [pendiente](pendiente.md).
+
+## Estilos locales por carpeta · 6 de diciembre de 2026
+
+El usuario señaló que solo veía cambios globales. Se añadieron ahora estilos/paletas en cada hoja local de `features`, `home`, `shared` y `app.component`; cada ruta figura como modificada desde su carpeta. Prettier, `git diff --check` y build pasaron. La inspección visual en dispositivo continúa pendiente. Véase [implementado](implementado.md) y [pendiente](pendiente.md).

@@ -1,0 +1,28 @@
+:host {
+  display: block;
+  width: 100%;
+  min-width: 320px;
+  min-height: 100%;
+  color: #172b35;
+  background: #f4f7fb;
+}
+
+.pos-app {
+  isolation: isolate;
+  min-height: 100%;
+  overflow-x: clip;
+  background:
+    radial-gradient(ellipse at 4% 0%, rgb(83 109 224 / 8%), transparent 32rem),
+    radial-gradient(ellipse at 100% 14%, rgb(21 179 159 / 7%), transparent 30rem), #f4f7fb;
+}
+
+ion-router-outlet {
+  --background: transparent;
+}
+
+@media (max-width: 640px) {
+  :host,
+  .pos-app {
+    min-width: 320px;
+  }
+}

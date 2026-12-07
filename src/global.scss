@@ -1,3 +1,5 @@
+@use './app/shared/pos-design-tokens';
+
 /* Core CSS required for Ionic components to work properly. */
 @import '@ionic/angular/css/core.css';
 @import '@ionic/angular/css/normalize.css';
@@ -194,6 +196,1542 @@ a,
     --padding-start: 12px;
     --padding-end: 12px;
     min-height: 42px;
+  }
+}
+
+/* Responsive product refresh: richer module colors, motion and app-sized layouts. */
+html,
+body,
+ion-app {
+  background: var(--pos-canvas);
+}
+
+body {
+  color: var(--pos-ink);
+  background-image:
+    radial-gradient(ellipse at 8% 0%, rgb(91 141 239 / 9%), transparent 34rem),
+    radial-gradient(ellipse at 94% 12%, rgb(40 194 157 / 8%), transparent 32rem);
+  background-attachment: fixed;
+}
+
+ion-content {
+  --background: transparent;
+  --color: var(--pos-ink);
+  --padding-bottom: max(20px, env(safe-area-inset-bottom));
+}
+
+ion-header {
+  box-shadow: 0 5px 22px rgb(25 54 74 / 5%);
+}
+
+ion-toolbar {
+  --background: rgb(255 255 255 / 94%);
+  --border-color: rgb(216 227 237 / 85%);
+  backdrop-filter: blur(16px);
+}
+
+ion-card,
+.panel,
+.form-panel,
+.report-card,
+.history-card,
+.cash-card,
+.purchase-card,
+.product-panel,
+.checkout-panel,
+.movement-form,
+.pin-card {
+  --background: var(--pos-surface);
+  border-color: var(--pos-line);
+  border-radius: var(--pos-radius);
+  box-shadow: 0 8px 26px rgb(34 62 87 / 6%);
+}
+
+ion-button,
+button,
+[role='button'] {
+  transition:
+    transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 180ms ease,
+    filter 180ms ease;
+}
+
+ion-button:not([disabled]):hover,
+button:not([disabled]):hover,
+[role='button']:hover {
+  filter: saturate(1.08);
+}
+
+ion-button:not([disabled]):active,
+button:not([disabled]):active {
+  transform: scale(0.975);
+}
+
+main.dashboard,
+main.page-shell,
+main.inventory-shell,
+main.sales-shell,
+main.orders-page,
+main.purchases-page,
+main.report-page,
+main.cash-page,
+main.history-page,
+main.pin-page {
+  --module-accent: #5475e8;
+  --module-soft: #edf1ff;
+  width: min(100%, 1380px);
+  padding-left: clamp(16px, 3vw, 36px);
+  padding-right: clamp(16px, 3vw, 36px);
+  animation: pos-page-in 460ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+main.dashboard {
+  --module-accent: #536de0;
+  --module-soft: #eaf0ff;
+}
+
+main.page-shell {
+  --module-accent: #8258df;
+  --module-soft: #f2edff;
+}
+
+main.inventory-shell {
+  --module-accent: #168b7d;
+  --module-soft: #e4f7f2;
+}
+
+main.sales-shell {
+  --module-accent: #087e8b;
+  --module-soft: #e3f6f7;
+  width: min(100%, 1540px);
+}
+
+main.orders-page {
+  --module-accent: #e2763c;
+  --module-soft: #fff0e7;
+}
+
+main.purchases-page {
+  --module-accent: #c58a20;
+  --module-soft: #fff5db;
+}
+
+main.report-page {
+  --module-accent: #496bc9;
+  --module-soft: #eaf0ff;
+  width: min(100%, 1260px);
+}
+
+main.cash-page {
+  --module-accent: #13905e;
+  --module-soft: #e3f7eb;
+}
+
+main.history-page {
+  --module-accent: #a04fc2;
+  --module-soft: #f7eaff;
+}
+
+main.pin-page {
+  --module-accent: #3876d8;
+  --module-soft: #eaf2ff;
+}
+
+main.catalog-page {
+  --module-accent: #8258df;
+  --module-soft: #f2edff;
+}
+
+main.branches-page {
+  --module-accent: #2778c4;
+  --module-soft: #e8f3ff;
+}
+
+main.staff-page {
+  --module-accent: #c25189;
+  --module-soft: #ffedf5;
+}
+
+main.audit-page {
+  --module-accent: #57647e;
+  --module-soft: #edf0f7;
+}
+
+main.dashboard,
+main.page-shell,
+main.inventory-shell,
+main.sales-shell,
+main.orders-page,
+main.purchases-page,
+main.report-page,
+main.cash-page,
+main.history-page,
+main.pin-page {
+  background-image:
+    radial-gradient(ellipse at 100% 0%, color-mix(in srgb, var(--module-accent) 7%, transparent), transparent 28rem),
+    radial-gradient(ellipse at 0% 28%, color-mix(in srgb, var(--module-accent) 4%, transparent), transparent 24rem);
+}
+
+.page-heading,
+.sales-heading,
+.inventory-heading,
+.orders-page > .page-heading,
+.section-heading {
+  border-color: color-mix(in srgb, var(--module-accent, #5475e8) 17%, #ffffff);
+  box-shadow: 0 12px 30px color-mix(in srgb, var(--module-accent, #5475e8) 8%, transparent);
+}
+
+.page-heading h1,
+.sales-heading h1,
+.inventory-heading h1,
+.orders-page > .page-heading h1 {
+  letter-spacing: -0.052em;
+}
+
+.eyebrow {
+  color: var(--module-accent, #5475e8) !important;
+}
+
+.module-card,
+.product-card,
+.category-card,
+.branch-card,
+.member-card,
+.order-card,
+.sale-card,
+.metric,
+.report-card,
+.purchase-card,
+.cash-card,
+.audit-card,
+.history-card,
+.form-panel,
+.movement-form {
+  animation: pos-card-in 440ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+.module-card:nth-child(2),
+.product-card:nth-child(2),
+.order-card:nth-child(2),
+.sale-card:nth-child(2),
+.metric:nth-child(2) {
+  animation-delay: 45ms;
+}
+
+.module-card:nth-child(3),
+.product-card:nth-child(3),
+.order-card:nth-child(3),
+.sale-card:nth-child(3),
+.metric:nth-child(3) {
+  animation-delay: 90ms;
+}
+
+.module-card:nth-child(4),
+.product-card:nth-child(4),
+.order-card:nth-child(4),
+.sale-card:nth-child(4),
+.metric:nth-child(4) {
+  animation-delay: 135ms;
+}
+
+.module-card,
+.product-card,
+.category-card,
+.branch-card,
+.member-card,
+.order-card,
+.sale-card,
+.metric,
+.report-card,
+.purchase-card,
+.cash-card,
+.audit-card,
+.history-card,
+.form-panel,
+.movement-form,
+.product-tile {
+  transition:
+    transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-color 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.module-card:hover,
+.product-card:hover,
+.category-card:hover,
+.branch-card:hover,
+.member-card:hover,
+.order-card:hover,
+.sale-card:hover,
+.metric:hover,
+.report-card:hover,
+.purchase-card:hover,
+.cash-card:hover,
+.audit-card:hover,
+.history-card:hover,
+.form-panel:hover,
+.movement-form:hover,
+.product-tile:hover {
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--module-accent, #5475e8) 32%, #fff);
+  box-shadow: 0 16px 34px color-mix(in srgb, var(--module-accent, #5475e8) 12%, transparent);
+}
+
+.module-card .module-icon,
+.product-symbol,
+.branch-avatar,
+.member-avatar,
+.event-mark {
+  color: var(--module-accent, #5475e8);
+  background: var(--module-soft, #edf1ff);
+  border-radius: 14px;
+  transition: transform 220ms ease;
+}
+
+.module-card:hover .module-icon,
+.product-card:hover .product-symbol,
+.branch-card:hover .branch-avatar,
+.member-card:hover .member-avatar {
+  transform: rotate(-5deg) scale(1.07);
+}
+
+.module-card ion-button,
+.sales-shell ion-button,
+.orders-page ion-button,
+.inventory-shell ion-button,
+.page-shell ion-button {
+  --border-radius: 12px;
+}
+
+.module-card ion-button[fill='outline'] {
+  --border-color: color-mix(in srgb, var(--module-accent, #5475e8) 28%, white);
+  --color: var(--module-accent, #5475e8);
+}
+
+.context-selectors,
+.branch-summary,
+.catalog-toolbar,
+.audit-filters,
+.printer-settings,
+.return-editor,
+.return-history,
+.supplier-editor,
+.supplier-list {
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgb(33 62 88 / 5%);
+}
+
+.branch-summary {
+  color: #fff;
+  background: linear-gradient(120deg, #314eaa, #5475e8 55%, #41a6c5);
+  border: 0;
+}
+
+.branch-summary .summary-label,
+.branch-summary strong {
+  color: #fff;
+}
+
+.welcome {
+  overflow: hidden;
+  color: #fff;
+  background:
+    radial-gradient(circle at 80% 18%, rgb(125 233 208 / 24%), transparent 20rem),
+    linear-gradient(118deg, #263f9d 0%, #465dcc 50%, #277d9c 100%);
+  border: 0;
+  border-radius: 24px;
+  box-shadow: 0 18px 42px rgb(49 78 170 / 19%);
+}
+
+.welcome h1,
+.welcome .eyebrow,
+.welcome .subheading {
+  color: #fff !important;
+}
+
+.welcome .subheading {
+  opacity: 0.82;
+}
+
+.welcome .context-selectors {
+  color: #fff;
+  background: rgb(255 255 255 / 13%);
+  border: 1px solid rgb(255 255 255 / 24%);
+  backdrop-filter: blur(14px);
+}
+
+.welcome .context-selectors ion-label,
+.welcome .context-selectors ion-select,
+.welcome .organization-name {
+  color: #fff;
+}
+
+.tabs button.selected {
+  color: #fff;
+  background: linear-gradient(
+    135deg,
+    var(--module-accent, #5475e8),
+    color-mix(in srgb, var(--module-accent, #5475e8) 68%, #41b9c2)
+  );
+  box-shadow: 0 6px 15px color-mix(in srgb, var(--module-accent, #5475e8) 25%, transparent);
+}
+
+.metric {
+  border-radius: 18px;
+}
+
+.metric strong {
+  letter-spacing: -0.05em;
+}
+
+.report-page .metric:nth-child(4n + 1) {
+  background: linear-gradient(145deg, #e9efff, #f7f9ff);
+}
+
+.report-page .metric:nth-child(4n + 2) {
+  background: linear-gradient(145deg, #e5f8f2, #f5fcfa);
+}
+
+.report-page .metric:nth-child(4n + 3) {
+  background: linear-gradient(145deg, #fff1e8, #fffaf6);
+}
+
+.report-page .metric:nth-child(4n) {
+  background: linear-gradient(145deg, #f4eaff, #fbf8ff);
+}
+
+.sale-total strong,
+.total-row strong,
+.metric strong,
+.cash-card h1 {
+  font-variant-numeric: tabular-nums;
+}
+
+.notice,
+.empty-state,
+.empty-card,
+.sync-status,
+.report-note {
+  border-radius: 14px;
+}
+
+/* Tablet: preserve two-column work areas until they stop being comfortable. */
+@media (min-width: 700px) and (max-width: 1100px) {
+  main.dashboard,
+  main.page-shell,
+  main.inventory-shell,
+  main.sales-shell,
+  main.orders-page,
+  main.purchases-page,
+  main.report-page,
+  main.cash-page,
+  main.history-page {
+    padding-top: 28px;
+    padding-bottom: 48px;
+  }
+
+  .module-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sales-layout {
+    grid-template-columns: minmax(0, 1.15fr) minmax(290px, 0.85fr);
+  }
+}
+
+@media (max-width: 699px) {
+  ion-toolbar {
+    --min-height: 58px;
+  }
+
+  main.dashboard,
+  main.page-shell,
+  main.inventory-shell,
+  main.sales-shell,
+  main.orders-page,
+  main.purchases-page,
+  main.report-page,
+  main.cash-page,
+  main.history-page {
+    padding-top: 18px;
+    padding-bottom: 34px;
+  }
+
+  .welcome {
+    padding: 20px 18px !important;
+    border-radius: 20px;
+  }
+
+  .branch-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    padding: 17px;
+  }
+
+  .module-grid,
+  .metric-grid,
+  .metric-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .module-card ion-card-header {
+    padding: 16px 15px 8px;
+  }
+
+  .module-card ion-card-content {
+    padding: 4px 15px 14px;
+  }
+
+  .page-heading,
+  .sales-heading,
+  .inventory-heading,
+  .orders-page > .page-heading,
+  .form-heading,
+  .section-title {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .page-heading h1,
+  .sales-heading h1,
+  .inventory-heading h1 {
+    font-size: clamp(25px, 8vw, 32px);
+  }
+
+  .header-actions,
+  .form-actions,
+  .submit-actions {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .header-actions ion-button,
+  .form-actions ion-button,
+  .submit-actions ion-button {
+    flex: 1 1 auto;
+  }
+
+  .tabs {
+    width: 100%;
+    overflow-x: auto;
+    justify-content: flex-start;
+    scrollbar-width: none;
+  }
+
+  .tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tabs button {
+    min-width: max-content;
+  }
+
+  .form-panel,
+  .composer,
+  .report-card,
+  .purchase-card,
+  .cash-card,
+  .history-card,
+  .product-panel,
+  .checkout-panel {
+    padding: 16px !important;
+  }
+}
+
+@media (max-width: 380px) {
+  .module-grid,
+  .metric-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .branch-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .welcome h1 {
+    font-size: 25px;
+  }
+}
+
+@media (min-width: 1600px) {
+  main.dashboard,
+  main.page-shell,
+  main.inventory-shell,
+  main.orders-page,
+  main.purchases-page,
+  main.report-page,
+  main.cash-page,
+  main.history-page {
+    padding-top: 42px;
+  }
+
+  .module-grid {
+    gap: 20px;
+  }
+}
+
+@keyframes pos-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pos-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(9px) scale(0.99);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Higher-specificity bridge for Angular's emulated component style isolation. */
+ion-content main[class]:not([data-style-scope]) {
+  max-width: 100%;
+  background-image:
+    radial-gradient(
+      ellipse at 100% 0%,
+      color-mix(in srgb, var(--module-accent, #5475e8) 7%, transparent),
+      transparent 28rem
+    ),
+    radial-gradient(
+      ellipse at 0% 28%,
+      color-mix(in srgb, var(--module-accent, #5475e8) 4%, transparent),
+      transparent 24rem
+    );
+}
+
+ion-content main[class]:not([data-style-scope]) .eyebrow {
+  color: var(--module-accent, #5475e8);
+}
+
+ion-content main[class]:not([data-style-scope]) .page-heading,
+ion-content main[class]:not([data-style-scope]) .sales-heading,
+ion-content main[class]:not([data-style-scope]) .inventory-heading,
+ion-content main[class]:not([data-style-scope]) > .page-heading,
+ion-content main[class]:not([data-style-scope]) .section-heading {
+  border-color: color-mix(in srgb, var(--module-accent, #5475e8) 17%, white);
+  box-shadow: 0 12px 30px color-mix(in srgb, var(--module-accent, #5475e8) 8%, transparent);
+}
+
+ion-content main[class]:not([data-style-scope]) .module-card,
+ion-content main[class]:not([data-style-scope]) .product-card,
+ion-content main[class]:not([data-style-scope]) .category-card,
+ion-content main[class]:not([data-style-scope]) .branch-card,
+ion-content main[class]:not([data-style-scope]) .member-card,
+ion-content main[class]:not([data-style-scope]) .order-card,
+ion-content main[class]:not([data-style-scope]) .sale-card,
+ion-content main[class]:not([data-style-scope]) .metric,
+ion-content main[class]:not([data-style-scope]) .report-card,
+ion-content main[class]:not([data-style-scope]) .purchase-card,
+ion-content main[class]:not([data-style-scope]) .cash-card,
+ion-content main[class]:not([data-style-scope]) .audit-card,
+ion-content main[class]:not([data-style-scope]) .history-card,
+ion-content main[class]:not([data-style-scope]) .form-panel,
+ion-content main[class]:not([data-style-scope]) .movement-form,
+ion-content main[class]:not([data-style-scope]) .product-tile {
+  transition:
+    transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-color 220ms ease,
+    box-shadow 220ms ease;
+}
+
+ion-content main[class]:not([data-style-scope]) .module-card:hover,
+ion-content main[class]:not([data-style-scope]) .product-card:hover,
+ion-content main[class]:not([data-style-scope]) .category-card:hover,
+ion-content main[class]:not([data-style-scope]) .branch-card:hover,
+ion-content main[class]:not([data-style-scope]) .member-card:hover,
+ion-content main[class]:not([data-style-scope]) .order-card:hover,
+ion-content main[class]:not([data-style-scope]) .sale-card:hover,
+ion-content main[class]:not([data-style-scope]) .metric:hover,
+ion-content main[class]:not([data-style-scope]) .report-card:hover,
+ion-content main[class]:not([data-style-scope]) .purchase-card:hover,
+ion-content main[class]:not([data-style-scope]) .cash-card:hover,
+ion-content main[class]:not([data-style-scope]) .audit-card:hover,
+ion-content main[class]:not([data-style-scope]) .history-card:hover,
+ion-content main[class]:not([data-style-scope]) .form-panel:hover,
+ion-content main[class]:not([data-style-scope]) .movement-form:hover,
+ion-content main[class]:not([data-style-scope]) .product-tile:hover {
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--module-accent, #5475e8) 32%, white);
+  box-shadow: 0 16px 34px color-mix(in srgb, var(--module-accent, #5475e8) 12%, transparent);
+}
+
+ion-content main.dashboard .welcome {
+  color: white;
+  background:
+    radial-gradient(circle at 80% 18%, rgb(125 233 208 / 24%), transparent 20rem),
+    linear-gradient(118deg, #263f9d 0%, #465dcc 50%, #277d9c 100%);
+  border: 0;
+  border-radius: 24px;
+  box-shadow: 0 18px 42px rgb(49 78 170 / 19%);
+}
+
+ion-content main.dashboard .welcome h1,
+ion-content main.dashboard .welcome .eyebrow,
+ion-content main.dashboard .welcome .subheading,
+ion-content main.dashboard .welcome .context-selectors ion-label,
+ion-content main.dashboard .welcome .context-selectors ion-select,
+ion-content main.dashboard .welcome .organization-name {
+  color: white;
+}
+
+ion-content main.dashboard .welcome .context-selectors {
+  color: white;
+  background: rgb(255 255 255 / 13%);
+  border: 1px solid rgb(255 255 255 / 24%);
+  backdrop-filter: blur(14px);
+}
+
+ion-content main.dashboard .branch-summary {
+  color: white;
+  background: linear-gradient(120deg, #314eaa, #5475e8 55%, #41a6c5);
+  border: 0;
+}
+
+ion-content main.dashboard .branch-summary .summary-label,
+ion-content main.dashboard .branch-summary strong {
+  color: white;
+}
+
+ion-content main[class]:not([data-style-scope]) ion-card {
+  --background: #fff;
+  border-color: var(--pos-line);
+  border-radius: var(--pos-radius);
+  box-shadow: 0 8px 26px rgb(34 62 87 / 6%);
+}
+
+ion-content main[class]:not([data-style-scope]) .module-card .module-icon,
+ion-content main[class]:not([data-style-scope]) .product-symbol,
+ion-content main[class]:not([data-style-scope]) .branch-avatar,
+ion-content main[class]:not([data-style-scope]) .member-avatar,
+ion-content main[class]:not([data-style-scope]) .event-mark {
+  color: var(--module-accent, #5475e8);
+  background: var(--module-soft, #edf1ff);
+}
+
+/* Login/auth: a focused sign-in card and a branded, animated welcome panel. */
+app-login ion-content:not([data-style-scope]) {
+  --background: #f5f7fc;
+}
+
+app-login ion-content .login-layout:not([data-style-scope]) {
+  min-height: 100dvh;
+  background: radial-gradient(ellipse at 100% 100%, rgb(83 109 224 / 8%), transparent 30rem), #f5f7fc;
+}
+
+app-login ion-content .login-layout:not([data-style-scope]) .login-story {
+  background:
+    radial-gradient(circle at 78% 23%, rgb(85 208 194 / 22%), transparent 22rem),
+    radial-gradient(circle at 14% 100%, rgb(97 113 228 / 22%), transparent 23rem),
+    linear-gradient(145deg, #14234e 0%, #253c86 55%, #126e7c 100%);
+  animation: pos-login-story-in 720ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+app-login ion-content .login-layout:not([data-style-scope]) .story-glow {
+  background: rgb(77 223 196 / 26%);
+}
+
+app-login ion-content .login-layout:not([data-style-scope]) .brand-mark {
+  color: #263d87;
+  background: linear-gradient(145deg, #d7fff4, #b5cdfd);
+  box-shadow: 0 8px 22px rgb(5 18 55 / 20%);
+}
+
+app-login ion-content .login-layout:not([data-style-scope]) .brand-light,
+app-login ion-content .login-layout:not([data-style-scope]) .story-copy h1 em,
+app-login ion-content .login-layout:not([data-style-scope]) .story-points > div > span {
+  color: #9ff1dc;
+}
+
+app-login ion-content .login-layout:not([data-style-scope]) .login-kicker {
+  color: #536dc2;
+}
+
+app-login ion-content .login-layout:not([data-style-scope]) .login-side {
+  background-image: radial-gradient(ellipse at 50% 35%, rgb(255 255 255 / 85%), transparent 68%);
+}
+
+app-login ion-content .login-layout:not([data-style-scope]) .login-card {
+  padding: clamp(24px, 4vw, 38px);
+  background: rgb(255 255 255 / 92%);
+  border: 1px solid rgb(219 228 242 / 90%);
+  border-radius: 24px;
+  box-shadow: 0 24px 70px rgb(33 53 103 / 11%);
+  animation: pos-login-card-in 560ms 90ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+app-login ion-content .login-layout:not([data-style-scope]) .login-card h2 {
+  color: #1d2b4d;
+}
+
+app-login ion-content .login-layout:not([data-style-scope]) .login-input {
+  --border-color: #dce4f2;
+  --border-radius: 12px;
+  --highlight-color-focused: #536de0;
+  transition: box-shadow 180ms ease;
+}
+
+app-login ion-content .login-layout:not([data-style-scope]) .login-input.ion-focused {
+  box-shadow: 0 0 0 4px rgb(83 109 224 / 12%);
+}
+
+app-login ion-content .login-layout:not([data-style-scope]) .login-submit {
+  --background: linear-gradient(100deg, #536de0, #397fbd);
+  --background-hover: #425bc6;
+  --border-radius: 12px;
+  min-height: 50px;
+  box-shadow: 0 9px 20px rgb(83 109 224 / 22%);
+}
+
+app-login ion-content .login-layout:not([data-style-scope]) .secure-note span {
+  margin-right: 6px;
+  color: #159b7b;
+  font-size: 8px;
+}
+
+app-login ion-content .login-layout:not([data-style-scope]) .story-footer span,
+app-login ion-content .login-layout:not([data-style-scope]) .login-legal span {
+  padding: 0 6px;
+  color: #70cdbb;
+}
+
+/* Inventory: make stock and movement entry easy to scan at a glance. */
+ion-content main.inventory-shell .inventory-heading {
+  background:
+    radial-gradient(circle at 95% 0%, rgb(37 198 176 / 15%), transparent 18rem), linear-gradient(120deg, #fff, #f2fbfa);
+}
+
+ion-content main.inventory-shell > ion-input {
+  --background: #fff;
+  --border-radius: 13px;
+  min-height: 48px;
+  box-shadow: 0 6px 20px rgb(8 126 139 / 8%);
+}
+
+ion-content main.inventory-shell .movement-form {
+  border-top: 3px solid #168b7d;
+}
+
+ion-content main.inventory-shell .inventory-row {
+  min-height: 68px;
+  border-radius: 14px;
+  box-shadow: 0 4px 16px rgb(25 72 82 / 4%);
+}
+
+ion-content main.inventory-shell .stock {
+  color: #087e70;
+  font-size: 16px;
+}
+
+ion-content main.inventory-shell .low-stock {
+  color: #83500c;
+  background: linear-gradient(100deg, #fff3db, #fffaf0);
+  border-color: #f2d69b;
+}
+
+ion-content main.inventory-shell .transfer-panel {
+  border-top-color: #536de0;
+}
+
+/* Orders/kitchen: highlight composer, queue and order state. */
+ion-content main.orders-page .composer {
+  border-top: 4px solid #e2763c;
+  background: linear-gradient(145deg, #fff, #fffaf6);
+}
+
+ion-content main.orders-page .queue-section > .panel-heading {
+  padding: 16px 18px;
+  background: linear-gradient(110deg, #fff, #fff2e9);
+  border: 1px solid #f3dfd2;
+  border-radius: 16px;
+}
+
+ion-content main.orders-page .order-grid {
+  gap: 16px;
+}
+
+ion-content main.orders-page .order-card {
+  border-top: 3px solid #e2763c;
+  box-shadow: 0 8px 22px rgb(111 65 37 / 7%);
+}
+
+ion-content main.orders-page .status-pill {
+  padding: 7px 11px;
+  color: #6e46b8;
+  background: #f2ebff;
+}
+
+ion-content main.orders-page .order-total {
+  color: #bd6032;
+  font-size: 20px;
+  letter-spacing: -0.04em;
+}
+
+/* Purchasing and suppliers: warm amber for receiving and stock replenishment. */
+ion-content main.purchases-page .purchase-card {
+  padding: clamp(18px, 3vw, 28px);
+  border-top: 3px solid #d69a2d;
+  background: linear-gradient(145deg, #fff, #fffcf4);
+}
+
+ion-content main.purchases-page .purchase-card h1,
+ion-content main.purchases-page .purchase-card h2 {
+  color: #503d1b;
+}
+
+ion-content main.purchases-page .purchase-line,
+ion-content main.purchases-page .receipt-row {
+  background: rgb(255 255 255 / 82%);
+  border-radius: 12px;
+}
+
+ion-content main.purchases-page .supplier-editor,
+ion-content main.purchases-page .supplier-list {
+  background: #fff8e8;
+  border: 1px solid #f0dfb5;
+}
+
+/* Reports: stronger KPI cards and cleaner scan path across wide screens. */
+ion-content main.report-page .report-card:first-child {
+  background:
+    radial-gradient(circle at 100% 0%, rgb(83 109 224 / 10%), transparent 17rem), linear-gradient(120deg, #fff, #f7f9ff);
+}
+
+ion-content main.report-page .metric-grid {
+  gap: 15px;
+}
+
+ion-content main.report-page .metric {
+  min-height: 140px;
+  padding: 20px;
+  border: 1px solid #e1e7f2;
+  border-radius: 18px;
+  box-shadow: 0 8px 24px rgb(45 72 133 / 7%);
+}
+
+ion-content main.report-page .metric strong {
+  color: #2c438f;
+  font-size: clamp(23px, 3vw, 32px);
+}
+
+ion-content main.report-page .metric.profit strong {
+  color: #13784f;
+}
+
+ion-content main.report-page .metric.inventory-value strong {
+  color: #6550bd;
+}
+
+/* Checkout: separate product discovery from the payment action. */
+ion-content main.sales-shell .sales-layout {
+  gap: 22px;
+}
+
+ion-content main.sales-shell .product-panel {
+  border-top: 3px solid #0b9c9a;
+  background: linear-gradient(150deg, #fff, #f6fcfc);
+}
+
+ion-content main.sales-shell .checkout-panel {
+  border-top: 3px solid #536de0;
+  box-shadow: 0 12px 34px rgb(58 78 157 / 10%);
+}
+
+ion-content main.sales-shell .checkout-title {
+  color: #263b80;
+}
+
+ion-content main.sales-shell .product-tile {
+  min-height: 104px;
+  border-radius: 15px;
+}
+
+ion-content main.sales-shell .cart-line {
+  padding: 11px 9px;
+  border-radius: 11px;
+}
+
+ion-content main.sales-shell .total-row strong {
+  color: #147e73;
+  font-size: 30px;
+}
+
+ion-content main.sales-shell .checkout-panel ion-button[expand='block'] {
+  min-height: 50px;
+  --background: linear-gradient(100deg, #536de0, #327cbb);
+  box-shadow: 0 8px 18px rgb(83 109 224 / 18%);
+}
+
+/* Sales history: receipts and returns get explicit, separate visual states. */
+ion-content main.history-page .history-card {
+  padding: clamp(16px, 3vw, 26px);
+  border-top: 3px solid #a04fc2;
+}
+
+ion-content main.history-page .filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+  padding: 13px;
+  background: #f8f2ff;
+  border: 1px solid #ebdcf5;
+  border-radius: 15px;
+}
+
+ion-content main.history-page .sale-card {
+  border-left: 3px solid #a04fc2;
+}
+
+ion-content main.history-page .return-history {
+  background: #fff9ed;
+  border-color: #f1e0b8;
+}
+
+ion-content main.history-page .return-editor {
+  background: #f8f2ff;
+  border-color: #e5d5f0;
+}
+
+/* Personal security and home workspace. */
+ion-content main.pin-page .pin-card {
+  width: min(100%, 500px);
+  justify-self: center;
+  padding: clamp(22px, 5vw, 38px);
+  border: 1px solid #dce5f3;
+  border-top: 4px solid #3876d8;
+  border-radius: 24px;
+  background: radial-gradient(circle at 100% 0%, rgb(83 109 224 / 9%), transparent 15rem), #fff;
+  box-shadow: 0 22px 55px rgb(42 73 128 / 12%);
+}
+
+ion-content main.dashboard .section-heading {
+  align-items: center;
+  margin-top: 30px;
+  padding: 18px 20px;
+  border-radius: 16px;
+  background: rgb(255 255 255 / 78%);
+}
+
+ion-content main.dashboard .module-card {
+  min-height: 208px;
+  border: 1px solid #e0e6f2;
+  border-radius: 18px;
+  box-shadow: 0 9px 24px rgb(36 58 111 / 6%);
+}
+
+ion-content main.dashboard .module-card:nth-child(4n + 1) .module-icon {
+  color: #536de0;
+  background: #edf0ff;
+}
+
+ion-content main.dashboard .module-card:nth-child(4n + 2) .module-icon {
+  color: #10877f;
+  background: #e3f8f2;
+}
+
+ion-content main.dashboard .module-card:nth-child(4n + 3) .module-icon {
+  color: #bb6a32;
+  background: #fff0e5;
+}
+
+ion-content main.dashboard .module-card:nth-child(4n) .module-icon {
+  color: #9453bf;
+  background: #f6eaff;
+}
+
+@keyframes pos-login-story-in {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes pos-login-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 699px) {
+  ion-content main[class]:not([data-style-scope]) {
+    padding-top: 18px;
+    padding-bottom: 34px;
+  }
+
+  ion-content main.dashboard .welcome {
+    padding: 20px 18px;
+  }
+
+  ion-content main[class]:not([data-style-scope]) .page-heading,
+  ion-content main[class]:not([data-style-scope]) .sales-heading,
+  ion-content main[class]:not([data-style-scope]) .inventory-heading,
+  ion-content main[class]:not([data-style-scope]) > .page-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 699px) {
+  app-login ion-content .login-layout:not([data-style-scope]) .login-story {
+    padding: 22px 20px 14px;
+  }
+
+  app-login ion-content .login-layout:not([data-style-scope]) .story-copy {
+    padding: 28px 0 18px;
+  }
+
+  app-login ion-content .login-layout:not([data-style-scope]) .login-side {
+    padding: 24px 16px max(24px, env(safe-area-inset-bottom));
+  }
+
+  app-login ion-content .login-layout:not([data-style-scope]) .login-card {
+    padding: 24px 20px;
+    border-radius: 20px;
+  }
+
+  ion-content main.inventory-shell .inventory-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  ion-content main.inventory-shell .inventory-row > :last-child {
+    grid-column: 1 / -1;
+  }
+
+  ion-content main.sales-shell .checkout-panel {
+    position: static;
+  }
+
+  ion-content main.orders-page .order-top,
+  ion-content main.orders-page .order-card footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  ion-content main.history-page .filters > ion-item {
+    flex: 1 1 130px;
+  }
+
+  ion-content main.history-page .filters > ion-button {
+    flex: 1 0 100%;
+  }
+}
+
+@media (max-width: 420px) {
+  app-login ion-content .login-layout:not([data-style-scope]) .story-copy h1 {
+    font-size: clamp(29px, 9vw, 36px);
+  }
+
+  ion-content main.report-page .metric-grid {
+    grid-template-columns: 1fr;
+  }
+
+  ion-content main.orders-page .form-grid,
+  ion-content main.orders-page .product-picker {
+    grid-template-columns: 1fr;
+  }
+
+  ion-content main.orders-page .product-picker select,
+  ion-content main.orders-page .product-picker input {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  ion-content main.sales-shell .product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1200px) {
+  ion-content main.sales-shell .checkout-panel {
+    top: 20px;
+  }
+
+  ion-content main.report-page .metric-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  app-login ion-content .login-layout:not([data-style-scope]) .login-story,
+  app-login ion-content .login-layout:not([data-style-scope]) .login-card {
+    animation: none;
+  }
+}
+
+/* Remaining workspaces: catalog, branch setup, cash, team and audit. */
+ion-content main.catalog-page .page-heading {
+  background:
+    radial-gradient(circle at 92% 0%, rgb(168 116 255 / 14%), transparent 18rem), linear-gradient(120deg, #fff, #faf7ff);
+}
+
+ion-content main.catalog-page .sync-status {
+  min-height: 42px;
+  padding: 11px 14px;
+  border: 1px solid #d8e9e4;
+  border-radius: 13px;
+}
+
+ion-content main.catalog-page .sync-status.pending {
+  border-color: #f0dfb3;
+}
+
+ion-content main.catalog-page .catalog-toolbar {
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  background: linear-gradient(110deg, #fff, #faf7ff);
+  border: 1px solid #e7def4;
+  border-radius: 16px;
+  box-shadow: 0 9px 24px rgb(93 65 139 / 6%);
+}
+
+ion-content main.catalog-page .catalog-toolbar ion-input {
+  --background: #fff;
+  min-height: 46px;
+}
+
+ion-content main.catalog-page .import-button {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 16px;
+  color: #7044ba;
+  background: #f3ebff;
+  border-color: #e1d2f5;
+  border-radius: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition:
+    transform 180ms ease,
+    background 180ms ease;
+}
+
+ion-content main.catalog-page .import-button:hover {
+  transform: translateY(-2px);
+  background: #eaddff;
+}
+
+ion-content main.catalog-page .product-list {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr));
+  gap: 13px;
+}
+
+ion-content main.catalog-page .product-card {
+  overflow: hidden;
+  border-top: 2px solid #9a70e3;
+  border-radius: 16px;
+}
+
+ion-content main.catalog-page .product-card ion-card-content {
+  min-height: 95px;
+  gap: 12px;
+}
+
+ion-content main.catalog-page .product-symbol {
+  color: #754cc0;
+  background: linear-gradient(145deg, #eee4ff, #e4efff);
+}
+
+ion-content main.catalog-page .category-list {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 13px;
+}
+
+ion-content main.catalog-page .category-card {
+  background: linear-gradient(145deg, #fff, #faf7ff);
+  border-color: #e7def4;
+}
+
+ion-content main.catalog-page .csv-hint {
+  padding: 9px 12px;
+  color: #68738d;
+  background: #f7f8ff;
+  border-radius: 10px;
+}
+
+ion-content main.catalog-page .import-report {
+  border-left: 4px solid #8156d5;
+}
+
+ion-content main.branches-page .page-heading {
+  background:
+    radial-gradient(circle at 94% 0%, rgb(68 164 228 / 15%), transparent 18rem), linear-gradient(120deg, #fff, #f5faff);
+}
+
+ion-content main.branches-page .form-panel {
+  border-top: 3px solid #2778c4;
+  background: linear-gradient(145deg, #fff, #f8fbff);
+}
+
+ion-content main.branches-page .branch-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
+  gap: 16px;
+}
+
+ion-content main.branches-page .branch-card {
+  border-top: 3px solid #4c8fd0;
+  border-radius: 18px;
+  background: linear-gradient(150deg, #fff, #f7fbff);
+}
+
+ion-content main.branches-page .branch-avatar {
+  color: white;
+  background: linear-gradient(145deg, #3979c8, #52a6d0);
+  box-shadow: 0 8px 18px rgb(53 116 188 / 22%);
+}
+
+ion-content main.branches-page .module-tags span {
+  padding: 6px 9px;
+  color: #386999;
+  background: #eaf4ff;
+  border: 1px solid #d7e9fa;
+}
+
+ion-content main.branches-page .branch-actions {
+  padding-top: 12px;
+  border-top: 1px solid #e7eef7;
+}
+
+ion-content main.cash-page:not([data-style-scope]) {
+  width: min(100%, 1050px);
+  gap: 18px;
+  padding-top: clamp(24px, 4vw, 44px);
+}
+
+ion-content main.cash-page .cash-card {
+  padding: clamp(20px, 4vw, 32px);
+  border: 1px solid #d9eee2;
+  border-radius: 20px;
+  background:
+    radial-gradient(circle at 100% 0%, rgb(43 180 112 / 11%), transparent 18rem), linear-gradient(145deg, #fff, #f7fcf8);
+}
+
+ion-content main.cash-page .cash-card:first-child {
+  border-top: 4px solid #15905e;
+}
+
+ion-content main.cash-page .cash-card h1 {
+  color: #176f4a;
+  font-size: clamp(26px, 5vw, 40px);
+  letter-spacing: -0.05em;
+}
+
+ion-content main.cash-page .movement-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 12px;
+  margin-top: 18px;
+  padding: 15px;
+  background: #f1faf4;
+  border: 1px solid #d8eee0;
+  border-radius: 16px;
+}
+
+ion-content main.cash-page .movement-form ion-button {
+  min-height: 46px;
+}
+
+ion-content main.cash-page .movement-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 13px 12px;
+  border-bottom: 1px solid #e2eee6;
+}
+
+ion-content main.cash-page .movement-row strong {
+  color: #14784f;
+  font-variant-numeric: tabular-nums;
+}
+
+ion-content main.staff-page .page-heading {
+  background:
+    radial-gradient(circle at 94% 0%, rgb(215 91 153 / 12%), transparent 18rem), linear-gradient(120deg, #fff, #fff7fb);
+}
+
+ion-content main.staff-page .form-panel {
+  border-top: 3px solid #c25189;
+  background: linear-gradient(145deg, #fff, #fff8fb);
+}
+
+ion-content main.staff-page .member-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: 13px;
+}
+
+ion-content main.staff-page .member-card {
+  border-top: 2px solid #cf6b9b;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #fff, #fff8fb);
+}
+
+ion-content main.staff-page .member-avatar {
+  color: white;
+  background: linear-gradient(145deg, #bd4f84, #dc83ad);
+  box-shadow: 0 8px 18px rgb(183 65 122 / 20%);
+}
+
+ion-content main.staff-page .role-tag {
+  padding: 6px 10px;
+  color: #914169;
+  background: #ffedf5;
+  border: 1px solid #f4d6e4;
+}
+
+ion-content main.staff-page .member-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+ion-content main.staff-page .member-actions {
+  border-left: 1px solid #f0e4eb;
+}
+
+ion-content main.audit-page .page-heading {
+  background:
+    radial-gradient(circle at 94% 0%, rgb(104 120 153 / 13%), transparent 18rem), linear-gradient(120deg, #fff, #f7f8fc);
+}
+
+ion-content main.audit-page .audit-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  background: linear-gradient(125deg, #fff, #f5f7fc);
+  border: 1px solid #e0e5ef;
+  border-radius: 16px;
+}
+
+ion-content main.audit-page .audit-list {
+  position: relative;
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+ion-content main.audit-page .audit-card {
+  border-left: 3px solid #64769c;
+  border-radius: 14px;
+  background: linear-gradient(110deg, #fff, #f9faff);
+}
+
+ion-content main.audit-page .event-mark {
+  color: white;
+  background: linear-gradient(145deg, #566b97, #8494b4);
+  box-shadow: 0 6px 14px rgb(62 80 119 / 20%);
+}
+
+ion-content main.audit-page .event-topline time {
+  color: #63738f;
+  font-variant-numeric: tabular-nums;
+}
+
+ion-content main.audit-page .event-meta span {
+  display: inline-flex;
+  max-width: 100%;
+  padding: 5px 8px;
+  color: #556681;
+  background: #eef1f8;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+
+ion-content main.audit-page .load-more {
+  display: flex;
+  justify-content: center;
+  padding: 14px 0 4px;
+}
+
+@media (max-width: 699px) {
+  ion-content main.catalog-page .catalog-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  ion-content main.catalog-page .import-button {
+    width: 100%;
+  }
+
+  ion-content main.staff-page .member-card ion-card-content,
+  ion-content main.branches-page .branch-card ion-card-content {
+    flex-wrap: wrap;
+  }
+
+  ion-content main.staff-page .member-actions {
+    width: 100%;
+    justify-content: flex-end;
+    border-left: 0;
+    border-top: 1px solid #f0e4eb;
+  }
+
+  ion-content main.branches-page .branch-actions {
+    flex-wrap: wrap;
+  }
+
+  ion-content main.cash-page .movement-form {
+    grid-template-columns: 1fr;
+  }
+
+  ion-content main.cash-page .movement-form ion-button {
+    width: 100%;
+  }
+
+  ion-content main.audit-page .event-topline {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 6px;
+  }
+}
+
+@media (max-width: 380px) {
+  ion-content main.catalog-page .product-card ion-card-content {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  ion-content main.catalog-page .product-info {
+    flex-basis: calc(100% - 54px);
+  }
+
+  ion-content main.catalog-page .product-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  ion-content main.audit-page .audit-card ion-card-content {
+    align-items: flex-start;
+    flex-direction: column;
   }
 }
 
