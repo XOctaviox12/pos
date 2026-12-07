@@ -413,3 +413,11 @@ Se combinó el panel administrativo oscuro, el dashboard azul con tarjetas KPI d
 - Las vistas administrativas y operativas conservan superficies claras con bordes/acento de módulo, dentro del marco lateral navy. No se añadieron métricas ficticias: inicio mantiene accesos funcionales y los KPIs que usan reportes provienen de datos existentes.
 - Archivos: `src/app/app.component.html`, `src/app/app.component.ts`, `src/app/app.component.scss`, `src/app/shared/pos-design-tokens.scss`, `src/global.scss` y estilos locales previamente documentados.
 - Verificación: Prettier, `git diff --check` y `npm run build` pasaron. Siguen advertencias de Browserslist y presupuestos SCSS (ninguno supera el error de 4 kB). Falta una revisión visual con sesión activa y tamaños físicos para verificar layout, navegación y contraste.
+
+## README de raíz · 6 de diciembre de 2026
+
+Se creó `README.md` en la raíz con descripción, instalación, comandos existentes, configuración del cliente Supabase sin copiar claves privadas, cautelas para aplicar migraciones, plataformas web/Android/Electron, estado iOS, módulos y enlaces al estado detallado. Se documenta que el registro actual confirma remoto solo hasta `20261214`; las posteriores necesitan verificación. Es un cambio documental, sin cambios de lógica ni nueva compilación.
+
+## Ampliación del README general · 6 de diciembre de 2026
+
+Se desarrollaron las secciones de arquitectura/capas, rutas y permisos, flujos de venta/traspaso/compra/devolución, persistencia offline por plataforma, impresión, familias de migraciones, estructura por feature, limitaciones y checklist previo a release. También se corrigió la instrucción de Electron: en modo local el build web solo se sirve cuando `POS_DIST=1`; en desarrollo usa el servidor `localhost:8100`. No se cambió lógica de la aplicación.

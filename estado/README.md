@@ -74,3 +74,9 @@ El usuario señaló que solo veía cambios globales. Se añadieron ahora estilos
 ## Composición azul, navy y verde · 6 de diciembre de 2026
 
 Se añadieron lateral persistente filtrado por permisos para escritorio, dashboard colorido y acción de cobro verde; el lateral se adapta a tablet/teléfono y se excluye al imprimir. Build Angular pasó. Revisar permisos y tamaños en sesión real. Ver [implementado](implementado.md) y [pendiente](pendiente.md).
+
+- [README general del proyecto](../README.md): instalación, configuración, plataformas y estructura.
+
+## README detallado
+
+Se amplió el README raíz con arquitectura, permisos, flujos de negocio, offline, impresión, migraciones, limitaciones y checklist de release. Se corrigieron instrucciones para el modo Electron basado en `POS_DIST`. Documentación únicamente; sin cambios de app ni recompilación.

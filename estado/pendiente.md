@@ -167,3 +167,11 @@ El rediseño ahora tiene cambios locales en todas las carpetas de páginas `feat
 ## Navegación lateral y estilos de referencia
 
 Validar con cuentas de permisos distintos que la barra lateral oculte módulos no habilitados y que los enlaces respeten el cambio de sucursal. Revisar viewport 901/900 px, redimensionar Electron, probar login/logout, impresión del ticket y navegación con teclado. Confirmar que en móvil se llega a todos los módulos desde Inicio y que la navegación desktop no cubre contenido.
+
+## Documentación general
+
+El nuevo [README.md](../README.md) describe inicio rápido, configuración, plataformas y estado de migraciones. Mantenerlo sincronizado si cambian scripts, plataformas o la confirmación remota de Supabase; no publicar credenciales privadas.
+
+## Mantenimiento del README
+
+Revisar cada vez que cambien permisos/rutas, contratos RPC, plataforma, alcance offline o scripts. El contenido describe el código y estado del checkout al 6 de diciembre de 2026; no constituye confirmación del estado remoto de Supabase ni certificación de hardware.
