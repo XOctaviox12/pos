@@ -1,0 +1,300 @@
+<ion-header class="ion-no-border"
+  ><ion-toolbar
+    ><ion-title>{{ kitchenOnly ? 'Cocina' : 'Comandas' }}</ion-title
+    ><ion-button slot="end" fill="clear" (click)="back()">Volver</ion-button></ion-toolbar
+  ></ion-header
+>
+<ion-content>
+  <main class="orders-page">
+    <header class="page-heading">
+      <div>
+        <p class="eyebrow">{{ auth.activeBranch()?.name || 'Sucursal' }}</p>
+        <h1>{{ kitchenOnly ? 'Cola de preparación' : 'Comandas de la sucursal' }}</h1>
+        <p>
+          {{ kitchenOnly ? 'Actualización automática cada 15 segundos.' : 'Crea pedidos y envíalos directamente a
+          cocina.' }}
+        </p>
+      </div>
+      <ion-button fill="outline" (click)="load()">Actualizar</ion-button>
+    </header>
+    @if (message) {
+    <div class="notice success" role="status">{{ message }}</div>
+    } @if (error) {
+    <div class="notice error" role="alert">{{ error }}</div>
+    } @if (!kitchenOnly) {
+    <section class="composer panel">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">NUEVO PEDIDO</p>
+          <h2>{{ editingOrder ? 'Editar comanda ' + editingOrder.id.slice(0, 6).toUpperCase() : 'Armar comanda' }}</h2>
+        </div>
+        <span class="online-tag">Se envía al servidor</span>
+      </div>
+      <div class="form-grid">
+        <label
+          >Tipo de pedido<select [(ngModel)]="orderType">
+            <option value="dine_in">En mesa</option>
+            <option value="takeout">Para llevar</option>
+            <option value="delivery">Entrega</option>
+          </select></label
+        >
+        @if (orderType === 'dine_in') {
+        <label>Mesa / identificador<input [(ngModel)]="tableLabel" maxlength="40" placeholder="Ej. Mesa 4" /></label> }
+        @if (orderType === 'delivery') {
+        <label
+          >Nombre del cliente<input [(ngModel)]="customerName" maxlength="120" placeholder="Nombre para la entrega"
+        /></label>
+        }
+        <label class="product-picker"
+          >Buscar producto<input [(ngModel)]="productSearch" placeholder="Nombre o SKU" /><select
+            [(ngModel)]="selectedProductId"
+          >
+            <option value="">Selecciona un producto</option>
+            @for (product of activeProducts; track product.id) {
+            <option [value]="product.id">{{ product.name }} · {{ product.price_cents / 100 | currency:'MXN' }}</option>
+            }
+          </select></label
+        >
+      </div>
+      <ion-button class="add-button" fill="outline" [disabled]="!selectedProductId" (click)="addProduct()"
+        >Agregar producto</ion-button
+      >
+      <div class="cart-list">
+        @for (item of cart; track $index) {
+        <div class="cart-row">
+          <div>
+            <strong>{{ item.product.name }}</strong
+            ><small
+              >{{ item.product.sku || item.product.unit }} · {{ item.product.price_cents / 100 | currency:'MXN'
+              }}</small
+            >
+          </div>
+          <label
+            >Cantidad<input
+              type="number"
+              min="0.001"
+              [step]="1 / (10 ** item.product.quantity_precision)"
+              [(ngModel)]="item.quantity"
+              [class.invalid]="!quantityIsValid(item)" /></label
+          ><label class="line-note"
+            >Nota<input [(ngModel)]="item.note" maxlength="300" placeholder="Sin cebolla, término…" /></label
+          ><ion-button fill="clear" color="danger" (click)="removeItem(item)">Quitar</ion-button>
+        </div>
+        } @empty {
+        <p class="empty-cart">Agrega productos para armar el pedido.</p>
+        }
+      </div>
+      @if (cart.length) {
+      <label class="notes-field"
+        >Nota general<input [(ngModel)]="notes" maxlength="500" placeholder="Indicaciones para cocina"
+      /></label>
+      <div class="submit-row">
+        <strong>Estimado: {{ cartTotal | currency:'MXN' }}</strong>
+        <div class="submit-actions">
+          @if (editingOrder) { <ion-button fill="clear" (click)="cancelEditing()">Salir de edición</ion-button> }
+          <ion-button
+            color="primary"
+            [disabled]="saving || cart.some(item => !quantityIsValid(item)) || (orderType === 'dine_in' && !tableLabel.trim()) || (orderType === 'delivery' && !customerName.trim())"
+            (click)="submit()"
+            >{{ saving ? 'Guardando…' : editingOrder ? 'Guardar cambios' : 'Enviar a cocina' }}</ion-button
+          >
+        </div>
+      </div>
+      }
+    </section>
+    }
+
+    <section class="queue-section">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">SEGUIMIENTO</p>
+          <h2>{{ kitchenOnly ? 'Pedidos activos' : 'Pedidos recientes' }}</h2>
+        </div>
+        <span class="queue-count">{{ totalOrders }} pedidos</span>
+      </div>
+      <div class="queue-filters form-grid">
+        <label
+          >Buscar en el historial<input
+            [(ngModel)]="orderSearch"
+            (ngModelChange)="updateOrderFilters()"
+            placeholder="Folio, mesa, cliente o nota"
+        /></label>
+        @if (!kitchenOnly) {
+        <label
+          >Estado<select [(ngModel)]="orderStatusFilter" (ngModelChange)="updateOrderFilters()">
+            <option value="all">Todos los estados</option>
+            <option value="submitted">Nueva</option>
+            <option value="preparing">En preparación</option>
+            <option value="ready">Lista</option>
+            <option value="served">Entregada</option>
+            <option value="paid">Pagada</option>
+            <option value="cancelled">Cancelada</option>
+          </select></label
+        >
+        }
+        <span>{{ totalOrders }} resultados · {{ orders.length }} en esta página</span>
+      </div>
+      @if (loading && !orders.length) {
+      <div class="panel loading">Cargando comandas…</div>
+      }
+      <div class="order-grid">
+        @for (order of visibleOrders; track order.id) {
+        <article class="order-card" [class]="'status-' + order.status">
+          <div class="order-top">
+            <div>
+              <span class="status-pill">{{ statusLabel(order.status) }}</span>
+              <h3>{{ orderLabel(order) }}</h3>
+              <small
+                >{{ order.order_type === 'dine_in' ? 'Mesa' : order.order_type === 'takeout' ? 'Para llevar' : 'Entrega'
+                }} · {{ order.created_at | date:'shortTime' }}</small
+              >
+            </div>
+            <strong>#{{ order.id.slice(0, 6).toUpperCase() }}</strong>
+          </div>
+          @if (order.notes) {
+          <p class="order-notes">{{ order.notes }}</p>
+          }
+          <ul>
+            @for (item of order.items; track item.id) {
+            <li>
+              <span
+                >{{ item.quantity_milli / 1000 }} {{ item.unit }} · {{ item.product_name }} @if (item.note) {
+                <small> — {{ item.note }}</small> }</span
+              ><strong>{{ lineTotal(item) | currency:'MXN' }}</strong>
+            </li>
+            }
+          </ul>
+          @if (order.cancel_reason) {
+          <p class="cancel-note">Cancelación: {{ order.cancel_reason }}</p>
+          } @if (order.payment_status === 'paid') {
+          <p class="paid-note">Cobro confirmado · {{ orderTotal(order) | currency:'MXN' }}</p>
+          } @else if (order.payment_status === 'refunded') {
+          <p class="cancel-note">Cobro reembolsado desde el historial de ventas.</p>
+          } @else if (!kitchenOnly && auth.can('sales.create', order.branch_id)) { @if (checkoutOrderId === order.id) {
+          <div class="checkout-form">
+            <label class="split-toggle">
+              <input
+                type="checkbox"
+                [(ngModel)]="splitPaymentEnabled"
+                (ngModelChange)="setSplitPaymentEnabled($event, order)"
+              />
+              Dividir el pago
+            </label>
+            @if (splitPaymentEnabled) { @for (payment of splitPayments; track $index) {
+            <label
+              >Pago {{ $index + 1 }}
+              <select [name]="'split-method-' + order.id + '-' + $index" [(ngModel)]="payment.method">
+                @for (method of availablePaymentMethods($index); track method) {
+                <option [value]="method">{{ paymentLabel(method) }}</option>
+                }
+              </select>
+              <input
+                [name]="'split-amount-' + order.id + '-' + $index"
+                type="number"
+                min="0.01"
+                step="0.01"
+                [(ngModel)]="payment.amount"
+              />
+            </label>
+            @if (splitPayments.length > 2) {
+            <ion-button fill="clear" size="small" color="danger" (click)="removeSplitPayment($index)"
+              >Quitar pago</ion-button
+            >
+            } } @if (splitPayments.length < 3) {
+            <ion-button fill="outline" size="small" (click)="addSplitPayment()">Agregar forma de pago</ion-button>
+            }
+            <small
+              >Asignado {{ splitPaymentTotalCents() / 100 | currency:'MXN' }} de {{ orderTotal(order) | currency:'MXN'
+              }}. En efectivo se paga el importe exacto.</small
+            >
+            } @else {
+            <label
+              >Método de pago<select [(ngModel)]="paymentMethod">
+                <option value="cash">Efectivo</option>
+                <option value="card">Tarjeta</option>
+                <option value="transfer">Transferencia</option>
+              </select></label
+            >
+            @if (paymentMethod === 'cash') {
+            <label>Recibido<input type="number" min="0" step="0.01" [(ngModel)]="amountReceived" /></label>
+            } }
+            <div class="checkout-actions">
+              <ion-button fill="clear" size="small" (click)="cancelCheckout()">Cerrar</ion-button>
+              <ion-button
+                color="primary"
+                size="small"
+                [disabled]="saving || !paymentAmountIsValid(order)"
+                (click)="checkout(order)"
+                >{{ saving ? 'Procesando…' : 'Confirmar cobro' }}</ion-button
+              >
+            </div>
+          </div>
+          } @else {
+          <div class="order-total">
+            <span>Total con impuestos</span><strong>{{ orderTotal(order) | currency:'MXN' }}</strong>
+          </div>
+          } }
+          <footer>
+            <ion-button fill="clear" size="small" (click)="toggleHistory(order)"
+              >{{ expandedHistoryId === order.id ? 'Ocultar cambios' : 'Historial' }}</ion-button
+            >
+            @if (!kitchenOnly && canEditOrder(order)) {
+            <ion-button fill="outline" size="small" (click)="startEditing(order)">Editar</ion-button>
+            } @if (!kitchenOnly && canCancel(order) && editingOrder?.id !== order.id) {
+            <ion-button fill="clear" color="danger" size="small" (click)="cancel(order)">Cancelar</ion-button> } @if
+            (kitchenOnly && ['submitted','preparing','ready'].includes(order.status)) {
+            <ion-button color="primary" size="small" (click)="advance(order)"
+              >{{ order.status === 'submitted' ? 'Iniciar preparación' : order.status === 'preparing' ? 'Marcar lista' :
+              'Marcar entregada' }}</ion-button
+            >
+            } @if (!kitchenOnly && order.payment_status === 'unpaid' && editingOrder?.id !== order.id &&
+            auth.can('sales.create', order.branch_id) && checkoutOrderId !== order.id) {
+            <ion-button color="primary" size="small" (click)="startCheckout(order)">Cobrar</ion-button>
+            }
+          </footer>
+          @if (expandedHistoryId === order.id) {
+          <div class="order-history">
+            @if (historyLoading) {
+            <p>Cargando historial…</p>
+            } @for (event of orderEvents; track event.id) {
+            <div class="history-entry">
+              <strong>{{ eventLabel(event.event_type) }}</strong>
+              <small>{{ event.created_at | date:'short' }} · usuario {{ event.actor_id.slice(0, 8) }}</small>
+              @if (event.details['reason']) {
+              <p>Motivo: {{ event.details['reason'] }}</p>
+              } @if (event.event_type === 'order.edited') {
+              <details>
+                <summary>Ver antes y después</summary>
+                <pre>{{ event.details | json }}</pre>
+              </details>
+              }
+            </div>
+            } @empty { @if (!historyLoading) {
+            <p>No hay eventos guardados.</p>
+            } }
+          </div>
+          }
+        </article>
+        } @empty { @if (!loading) {
+        <div class="panel empty-state">
+          <strong>No hay pedidos todavía</strong>
+          <p>Las nuevas comandas aparecerán aquí.</p>
+        </div>
+        } }
+      </div>
+      <div class="form-grid" aria-label="Paginación de comandas">
+        <ion-button fill="outline" size="small" [disabled]="loading || orderPage === 0" (click)="changeOrderPage(-1)"
+          >Anterior</ion-button
+        >
+        <span>Página {{ orderPage + 1 }} de {{ totalPages }}</span>
+        <ion-button
+          fill="outline"
+          size="small"
+          [disabled]="loading || orderPage + 1 >= totalPages"
+          (click)="changeOrderPage(1)"
+          >Siguiente</ion-button
+        >
+      </div>
+    </section>
+  </main>
+</ion-content>

@@ -78,9 +78,22 @@ function sendShared(buffer, { name, computer = 'localhost' }) {
 }
 
 function send(buffer, target) {
-  if (target.mode === 'tcp') return sendTcp(buffer, target);
-  if (target.mode === 'share') return sendShared(buffer, target);
-  return Promise.reject(new Error('Modo de impresora no soportado: ' + target.mode));
+  if (target?.mode === 'tcp') {
+    if (typeof target.host !== 'string' || !target.host.trim()) return Promise.reject(new Error('Indica la dirección de la impresora'));
+    const port = Number(target.port ?? 9100);
+    if (!Number.isInteger(port) || port < 1 || port > 65535) return Promise.reject(new Error('Puerto de impresora inválido'));
+    return sendTcp(buffer, { host: target.host.trim(), port });
+  }
+  if (target?.mode === 'share') {
+    if (!/^[A-Za-z0-9][A-Za-z0-9 _.\-]{0,127}$/.test(String(target.name ?? ''))) {
+      return Promise.reject(new Error('Nombre de impresora compartida inválido'));
+    }
+    if (target.computer && !/^[A-Za-z0-9][A-Za-z0-9.\-]{0,252}$/.test(String(target.computer))) {
+      return Promise.reject(new Error('Nombre de equipo inválido'));
+    }
+    return sendShared(buffer, target);
+  }
+  return Promise.reject(new Error('Modo de impresora no soportado: ' + target?.mode));
 }
 
 function money(cents) {
@@ -117,4 +130,71 @@ async function openDrawer(target) {
   await send(new EscPos().drawer().build(), target);
 }
 
-module.exports = { printTest, openDrawer };
+function clean(value, max = 240) {
+  return String(value ?? '').replace(/[\x00-\x1f\x7f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
+}
+
+function wrap(text, width) {
+  const words = clean(text).split(' ');
+  const lines = [];
+  let line = '';
+  for (const word of words) {
+    if (!word) continue;
+    if (word.length > width) {
+      if (line) lines.push(line);
+      line = '';
+      for (let index = 0; index < word.length; index += width) lines.push(word.slice(index, index + width));
+      continue;
+    }
+    if (line && line.length + word.length + 1 > width) {
+      lines.push(line);
+      line = word;
+    } else {
+      line += `${line ? ' ' : ''}${word}`;
+    }
+  }
+  if (line) lines.push(line);
+  return lines.length ? lines : [''];
+}
+
+function moneyRow(label, cents, cols) {
+  const value = money(Number(cents));
+  const left = clean(label, cols);
+  const available = Math.max(0, cols - value.length - 1);
+  return left.slice(0, available).padEnd(available, ' ') + ' ' + value;
+}
+
+function buildReceipt(receipt, { cols = 48 } = {}) {
+  if (![32, 48].includes(cols)) throw new Error('El ancho de ticket debe ser 58 mm o 80 mm');
+  if (!receipt || !Array.isArray(receipt.items) || receipt.items.length < 1 || receipt.items.length > 200) {
+    throw new Error('El recibo no contiene partidas válidas');
+  }
+  const p = new EscPos();
+  p.align('center').bold(true);
+  wrap(receipt.organization, cols).forEach((line) => p.line(line));
+  wrap(receipt.branch, cols).forEach((line) => p.line(line));
+  p.bold(false).line('RECIBO DE VENTA').line(new Date(receipt.created_at).toLocaleString('es-MX'));
+  p.line(`Folio ${clean(receipt.id, cols - 6)}`).line('-'.repeat(cols)).align('left');
+  for (const item of receipt.items) {
+    wrap(item.product_name, cols).forEach((line) => p.line(line));
+    const quantity = `${(Number(item.quantity_milli) / 1000).toFixed(3)} ${clean(item.unit, 12)}`;
+    p.line(moneyRow(quantity, item.total_cents, cols));
+  }
+  p.line('-'.repeat(cols));
+  p.line(moneyRow('Subtotal', receipt.subtotal_cents, cols));
+  if (Number(receipt.tax_cents)) p.line(moneyRow('Impuestos', receipt.tax_cents, cols));
+  p.bold(true).line(moneyRow(receipt.status === 'voided' ? 'TOTAL CANCELADO' : 'TOTAL', receipt.total_cents, cols)).bold(false);
+  for (const payment of receipt.payments ?? []) {
+    p.line(moneyRow(`Pago ${clean(payment.method, 12)}`, payment.amount_cents, cols));
+    if (Number(payment.change_cents)) p.line(moneyRow('Cambio', payment.change_cents, cols));
+  }
+  if (receipt.status === 'voided') p.align('center').bold(true).line('VENTA CANCELADA').bold(false).align('left');
+  p.feed(4).cut();
+  return p.build();
+}
+
+async function printReceipt(receipt, target, cols) {
+  await send(buildReceipt(receipt, { cols }), target);
+}
+
+module.exports = { printTest, openDrawer, printReceipt };

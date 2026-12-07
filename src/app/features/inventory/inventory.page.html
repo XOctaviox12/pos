@@ -1,0 +1,355 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-title>POS <span class="brand-caption">INVENTARIO</span></ion-title>
+    <ion-button slot="end" fill="clear" color="medium" (click)="goHome()">Volver al inicio</ion-button>
+  </ion-toolbar>
+</ion-header>
+<ion-content>
+  <main class="inventory-shell">
+    <header class="inventory-heading">
+      <div>
+        <p class="eyebrow">{{ auth.activeOrganization()?.name }} · {{ auth.activeBranch()?.name }}</p>
+        <h1>Inventario</h1>
+        <p class="muted">
+          Libro de movimientos por sucursal. El historial se conserva; los ajustes agregan movimientos.
+        </p>
+      </div>
+      <ion-button fill="outline" (click)="load()" [disabled]="loading">Actualizar</ion-button>
+    </header>
+    @if (errorMessage) {
+    <div class="notice error" role="alert">{{ errorMessage }}</div>
+    } @if (successMessage) {
+    <div class="notice success" role="status">{{ successMessage }}</div>
+    } @if (lowStockProducts().length) {
+    <div class="notice low-stock" role="status">
+      {{ lowStockProducts().length }} producto(s) por debajo del mínimo configurado.
+    </div>
+    }
+
+    <ion-input aria-label="Buscar producto" name="search" [(ngModel)]="search" placeholder="Buscar producto o SKU" />
+    @if (selected) {
+    <section class="movement-form">
+      <header>
+        <div>
+          <p class="eyebrow">MOVIMIENTO DE EXISTENCIAS</p>
+          <h2>{{ selected.name }}</h2>
+        </div>
+        <ion-button fill="clear" color="medium" (click)="selected = null">Cerrar</ion-button>
+      </header>
+      <div class="form-grid">
+        <div class="field">
+          <ion-label for="movement-type">Tipo</ion-label>
+          <ion-select id="movement-type" name="movementType" [(ngModel)]="movementType" interface="popover">
+            <ion-select-option value="receive">Entrada</ion-select-option>
+            <ion-select-option value="waste">Merma</ion-select-option>
+            <ion-select-option value="adjustment">Ajuste (+/−)</ion-select-option>
+            <ion-select-option value="count">Conteo físico</ion-select-option>
+          </ion-select>
+        </div>
+        <div class="field">
+          <ion-label for="movement-quantity"
+            >{{ movementType === 'count' ? 'Existencia contada' : movementType === 'adjustment' ? 'Ajuste (negativo o
+            positivo)' : 'Cantidad' }} · {{ selected.unit }}</ion-label
+          >
+          <ion-input
+            id="movement-quantity"
+            name="quantity"
+            [(ngModel)]="quantity"
+            type="number"
+            [step]="10 ** -selected.quantity_precision"
+          />
+        </div>
+        <div class="field full-width">
+          <ion-label for="movement-note">Motivo o referencia</ion-label>
+          <ion-input id="movement-note" name="note" [(ngModel)]="note" maxlength="500" placeholder="Opcional" />
+        </div>
+      </div>
+      <div class="form-actions">
+        <ion-button fill="outline" color="medium" (click)="selected = null">Cancelar</ion-button>
+        <ion-button [disabled]="saving" (click)="saveMovement()"
+          >{{ saving ? 'Guardando…' : 'Registrar movimiento' }}</ion-button
+        >
+      </div>
+    </section>
+    } @if (thresholdTarget) {
+    <section class="movement-form">
+      <header>
+        <div>
+          <p class="eyebrow">ALERTA DE EXISTENCIAS</p>
+          <h2>{{ thresholdTarget.name }}</h2>
+        </div>
+        <ion-button fill="clear" color="medium" (click)="thresholdTarget = null">Cerrar</ion-button>
+      </header>
+      <div class="field">
+        <ion-label for="minimum-quantity">Avisar cuando haya menos de · {{ thresholdTarget.unit }}</ion-label>
+        <ion-input
+          id="minimum-quantity"
+          name="minimumInput"
+          [(ngModel)]="minimumInput"
+          type="number"
+          min="0"
+          [step]="10 ** -thresholdTarget.quantity_precision"
+          placeholder="Vacío para quitar la alerta"
+        />
+      </div>
+      <div class="form-actions">
+        <ion-button fill="outline" color="medium" (click)="thresholdTarget = null">Cancelar</ion-button>
+        <ion-button [disabled]="saving" (click)="saveMinimum()">Guardar mínimo</ion-button>
+      </div>
+    </section>
+    } @if (auth.can('inventory.manage', auth.activeBranchId() || undefined)) {
+    <section class="movement-form transfer-panel">
+      <header>
+        <div>
+          <p class="eyebrow">INVENTARIO MULTI-SUCURSAL</p>
+          <h2>Traspasos entre sucursales</h2>
+        </div>
+        @if (transferFeatureAvailable && transferBranches.length && !showTransferForm) {
+        <ion-button fill="outline" (click)="startTransfer()">Preparar traspaso</ion-button>
+        }
+      </header>
+      @if (!transferFeatureAvailable) {
+      <p class="muted">Aplica la migración 20261225 para habilitar traspasos con salida, recepción y auditoría.</p>
+      } @else if (!transferBranches.length) {
+      <p class="muted">No hay otra sucursal activa en este negocio para recibir inventario.</p>
+      } @else if (showTransferForm) {
+      <div class="form-grid">
+        <div class="field">
+          <ion-label for="transfer-destination">Sucursal destino</ion-label>
+          <ion-select
+            id="transfer-destination"
+            name="transferDestination"
+            [ngModel]="transferDestinationId"
+            (ngModelChange)="setTransferDestination($event)"
+            interface="popover"
+          >
+            @for (branch of transferBranches; track branch.id) {
+            <ion-select-option [value]="branch.id">{{ branch.name }}</ion-select-option>
+            }
+          </ion-select>
+        </div>
+        <div class="field">
+          <ion-label for="transfer-product">Producto</ion-label>
+          <ion-select id="transfer-product" name="transferProduct" [(ngModel)]="transferProductId" interface="popover">
+            @for (product of transferableProducts; track product.id) {
+            <ion-select-option [value]="product.id"
+              >{{ product.name }} · {{ quantityLabel(product.on_hand_milli, product.quantity_precision) }} {{
+              product.unit }}</ion-select-option
+            >
+            }
+          </ion-select>
+        </div>
+        <div class="field">
+          <ion-label for="transfer-quantity">Cantidad</ion-label>
+          <ion-input
+            id="transfer-quantity"
+            name="transferQuantity"
+            [(ngModel)]="transferQuantity"
+            type="number"
+            min="0"
+            [step]="transferProductStep()"
+          />
+        </div>
+        <div class="field full-width">
+          <ion-label for="transfer-note">Nota o referencia</ion-label>
+          <ion-input
+            id="transfer-note"
+            name="transferNote"
+            [ngModel]="transferNote"
+            (ngModelChange)="setTransferNote($event)"
+            maxlength="500"
+            placeholder="Opcional"
+          />
+        </div>
+      </div>
+      <div class="form-actions">
+        <ion-button fill="outline" (click)="addTransferItem()" [disabled]="!transferProductId"
+          >Agregar producto</ion-button
+        >
+      </div>
+      @if (transferCart.length) {
+      <div class="transfer-items">
+        @for (item of transferCart; track item.product.id) {
+        <div>
+          <span
+            >{{ item.product.name }} · {{ transferQuantityLabel(item.quantity, item.product.quantity_precision) }} {{
+            item.product.unit }}</span
+          >
+          <ion-button size="small" fill="clear" color="danger" (click)="removeTransferItem(item)">Quitar</ion-button>
+        </div>
+        }
+      </div>
+      }
+      <div class="form-actions">
+        <ion-button fill="clear" color="medium" (click)="showTransferForm = false">Cerrar</ion-button>
+        <ion-button [disabled]="saving || !transferDestinationId || !transferCart.length" (click)="saveTransfer()"
+          >{{ saving ? 'Enviando…' : 'Enviar a sucursal' }}</ion-button
+        >
+      </div>
+      }
+    </section>
+    } @if (loading) {
+    <div class="empty">Cargando existencias…</div>
+    } @else if (!visibleProducts().length) {
+    <div class="empty">No hay productos para esta sucursal.</div>
+    } @else {
+    <section class="inventory-list" aria-label="Productos y existencias">
+      @for (product of visibleProducts(); track product.id) {
+      <article class="inventory-row">
+        <div class="product-info">
+          <strong>{{ product.name }}</strong><span>{{ product.sku || 'Sin SKU' }} · {{ product.unit }}</span>
+        </div>
+        <div class="stock" [class.negative]="product.on_hand_milli < 0">
+          @if (product.track_inventory) {
+          <strong>{{ quantityLabel(product.on_hand_milli, product.quantity_precision) }}</strong
+          ><span
+            >{{ product.is_low_stock ? 'Bajo mínimo' : product.on_hand_milli < 0 ? 'Existencia negativa' : 'En
+            existencia' }}</span
+          >
+          @if (product.minimum_quantity_milli !== null) {
+          <small>Mínimo {{ quantityLabel(product.minimum_quantity_milli, product.quantity_precision) }}</small>
+          } } @else {
+          <span>Sin seguimiento</span> }
+        </div>
+        @if (auth.can('inventory.manage')) {
+        <div class="row-actions">
+          <ion-button size="small" fill="outline" [disabled]="saving" (click)="toggleTracking(product)"
+            >{{ product.track_inventory ? 'Desactivar control' : 'Controlar stock' }}</ion-button
+          >
+          @if (product.track_inventory) {
+          <ion-button size="small" fill="clear" (click)="editMinimum(product)">
+            {{ product.minimum_quantity_milli === null ? 'Definir mínimo' : 'Cambiar mínimo' }}
+          </ion-button>
+          <ion-button size="small" fill="clear" (click)="startMovement(product, 'receive')">Entrada</ion-button>
+          <ion-button size="small" fill="clear" (click)="startMovement(product, 'waste')">Merma</ion-button>
+          <ion-button size="small" fill="clear" (click)="startMovement(product, 'count')">Contar</ion-button>
+          }
+        </div>
+        }
+      </article>
+      }
+    </section>
+    } @if (transfers.length) {
+    <section class="movement-history">
+      <h2>Traspasos recientes</h2>
+      @for (transfer of transfers; track transfer.id) {
+      <article class="transfer-row">
+        <div class="transfer-heading">
+          <div>
+            <strong
+              >{{ transferBranchName(transfer.source_branch_id) }} → {{
+              transferBranchName(transfer.destination_branch_id) }}</strong
+            >
+            <span
+              >{{ movementTime(transfer.created_at) }} · {{ transferStatus(transfer.status) }} · #{{
+              transfer.id.slice(0, 8).toUpperCase() }}</span
+            >
+          </div>
+          <div class="row-actions">
+            @if (canReceiveTransfer(transfer)) { @if (receivingTransferId !== transfer.id) {
+            <ion-button size="small" [disabled]="saving" (click)="startReceivingTransfer(transfer)"
+              >Revisar recepción</ion-button
+            >
+            } } @if (canCancelTransfer(transfer)) {
+            <ion-button size="small" fill="clear" color="danger" [disabled]="saving" (click)="cancelTransfer(transfer)"
+              >Cancelar envío</ion-button
+            >
+            }
+          </div>
+        </div>
+        <ul>
+          @for (item of transfer.items; track item.product_id) {
+          <li>
+            {{ transferQuantityLabel(item.quantity_milli, item.quantity_precision) }} {{ item.unit }} · {{
+            item.product_name }} @if (item.sku) { · {{ item.sku }} } @if (item.received_quantity_milli !== null) { ·
+            Recibido {{ transferQuantityLabel(item.received_quantity_milli, item.quantity_precision) }} @if
+            (item.discrepancy_reason) { · Diferencia: {{ item.discrepancy_reason }} } @if (item.discrepancy_cost_cents >
+            0) { · Valor faltante al costo: {{ money(item.discrepancy_cost_cents) }} } }
+          </li>
+          }
+        </ul>
+        @if (transfer.receipts?.length) {
+        <div class="transfer-receipts">
+          <strong>Entregas registradas</strong>
+          @for (receipt of transfer.receipts; track receipt.id) {
+          <div>
+            <span>{{ movementTime(receipt.created_at) }} · #{{ receipt.id.slice(0, 8).toUpperCase() }}</span>
+            <small
+              >@for (line of receipt.receipt_details; track line.product_id) { {{ transfer.items.find(item =>
+              item.product_id === line.product_id)?.product_name }}: {{ transferQuantityLabel(line.quantity_milli,
+              transfer.items.find(item => item.product_id === line.product_id)?.quantity_precision ?? 0) }}@if
+              (line.closed_shortage) { · faltante cerrado: {{ line.reason }} }; }</small
+            >
+          </div>
+          }
+        </div>
+        } @if (receivingTransferId === transfer.id) {
+        <div class="form-grid receipt-review">
+          @for (item of transfer.items; track item.product_id) {
+          <div class="receipt-line full-width">
+            <label class="field">
+              Cantidad de esta entrega · {{ item.product_name }} ({{ item.unit }})
+              <input
+                type="number"
+                min="0"
+                [max]="transferPendingMilli(item) / 1000"
+                [step]="receiptStep(item)"
+                [name]="'received-' + transfer.id + '-' + item.product_id"
+                [(ngModel)]="receivedQuantities[item.product_id]"
+                (ngModelChange)="refreshTransferReceipt()"
+              />
+              <small
+                >Enviado: {{ transferQuantityLabel(item.quantity_milli, item.quantity_precision) }} · pendiente: {{
+                transferQuantityLabel(transferPendingMilli(item), item.quantity_precision) }}</small
+              >
+            </label>
+            @if (closeTransferShortages && receiptHasDifference(item)) {
+            <label class="field"
+              >Motivo de faltante o daño
+              <input
+                type="text"
+                maxlength="500"
+                placeholder="Ej. 2 piezas dañadas al llegar"
+                [name]="'reason-' + transfer.id + '-' + item.product_id"
+                [(ngModel)]="discrepancyReasons[item.product_id]"
+                (ngModelChange)="refreshTransferReceipt()"
+              />
+            </label>
+            }
+          </div>
+          }
+          <label class="field full-width"
+            ><input type="checkbox" [(ngModel)]="closeTransferShortages" (ngModelChange)="refreshTransferReceipt()" />
+            Cerrar saldos pendientes como faltantes o daños documentados.</label
+          >
+          <div class="form-actions">
+            <ion-button fill="clear" color="medium" (click)="cancelReceivingTransfer()">Cerrar</ion-button>
+            <ion-button [disabled]="saving" (click)="receiveTransfer(transfer)"
+              >Confirmar cantidades recibidas</ion-button
+            >
+          </div>
+        </div>
+        } @if (transfer.note) { <small>{{ transfer.note }}</small> } @if (transfer.resolution_reason) {
+        <small>Motivo: {{ transfer.resolution_reason }}</small> }
+      </article>
+      }
+    </section>
+    } @if (movements.length) {
+    <section class="movement-history">
+      <h2>Movimientos recientes</h2>
+      @for (movement of movements; track movement.id) {
+      <article class="movement-row">
+        <div>
+          <strong>{{ productName(movement.product_id) }}</strong
+          ><span>{{ movementName(movement.movement_type) }} · {{ movementTime(movement.created_at) }}</span>
+        </div>
+        <strong [class.negative]="movement.quantity_delta_milli < 0"
+          >{{ movement.quantity_delta_milli > 0 ? '+' : '' }}{{ quantityLabel(movement.quantity_delta_milli,
+          productPrecision(movement.product_id)) }}</strong
+        >
+      </article>
+      }
+    </section>
+    }
+  </main>
+</ion-content>

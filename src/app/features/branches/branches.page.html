@@ -1,0 +1,209 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-title>POS <span class="brand-caption">SUCURSALES</span></ion-title>
+    <ion-button slot="end" fill="clear" color="medium" (click)="goHome()">Volver al inicio</ion-button>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <main class="page-shell">
+    <header class="page-heading">
+      <div>
+        <p class="eyebrow">{{ auth.activeOrganization()?.name || 'NEGOCIO' }}</p>
+        <h1>Sucursales</h1>
+        <p class="lead">Configura el giro, la ubicación y los datos que aparecerán en los tickets.</p>
+      </div>
+      @if (!showForm) {
+      <ion-button (click)="startCreate()">Nueva sucursal</ion-button>
+      }
+    </header>
+
+    @if (errorMessage) {
+    <div class="notice error" role="alert">{{ errorMessage }}</div>
+    } @if (successMessage) {
+    <div class="notice success" role="status">{{ successMessage }}</div>
+    } @if (showForm) {
+    <section class="form-panel">
+      <div class="form-heading">
+        <div>
+          <p class="eyebrow">CONFIGURACIÓN</p>
+          <h2>{{ editingBranchId ? 'Editar sucursal' : 'Nueva sucursal' }}</h2>
+        </div>
+        <ion-button fill="clear" color="medium" (click)="cancelForm()">Cancelar</ion-button>
+      </div>
+
+      <form (ngSubmit)="submit()">
+        <div class="form-grid">
+          <div class="field">
+            <ion-label for="branch-name">Nombre de sucursal *</ion-label>
+            <ion-input
+              id="branch-name"
+              name="branchName"
+              [(ngModel)]="form.name"
+              required
+              maxlength="100"
+              placeholder="Ej. Centro"
+            />
+          </div>
+          <div class="field">
+            <ion-label>Giro *</ion-label>
+            <ion-select
+              name="businessType"
+              [(ngModel)]="form.businessType"
+              (ionChange)="businessTypeChanged()"
+              interface="popover"
+              required
+            >
+              @for (type of businessTypes; track type.key) {
+              <ion-select-option [value]="type.key">{{ type.name }}</ion-select-option>
+              }
+            </ion-select>
+            <small>Se activarán los módulos predeterminados del giro.</small>
+          </div>
+          <fieldset class="module-field full-width">
+            <legend>Módulos de esta sucursal</legend>
+            <p>El giro propone una configuración inicial. Puedes adaptarla a cómo trabaja esta sucursal.</p>
+            <div class="module-options">
+              @for (module of moduleOptions; track module.key) {
+              <label class="module-option">
+                <input
+                  type="checkbox"
+                  [checked]="form.modules.includes(module.key)"
+                  (change)="toggleModule(module.key, $event)"
+                />
+                <span>
+                  <strong>{{ module.name }}</strong>
+                  <small>{{ module.description }}</small>
+                </span>
+              </label>
+              }
+            </div>
+          </fieldset>
+          <div class="field">
+            <ion-label>Zona horaria *</ion-label>
+            <ion-select name="timezone" [(ngModel)]="form.timezone" interface="popover">
+              <ion-select-option value="America/Mexico_City">Ciudad de México</ion-select-option>
+              <ion-select-option value="America/Cancun">Cancún</ion-select-option>
+              <ion-select-option value="America/Chihuahua">Chihuahua</ion-select-option>
+              <ion-select-option value="America/Hermosillo">Hermosillo</ion-select-option>
+              <ion-select-option value="America/Mazatlan">Mazatlán</ion-select-option>
+              <ion-select-option value="America/Monterrey">Monterrey</ion-select-option>
+              <ion-select-option value="America/Tijuana">Tijuana</ion-select-option>
+            </ion-select>
+          </div>
+          <div class="field">
+            <ion-label for="branch-phone">Teléfono</ion-label>
+            <ion-input
+              id="branch-phone"
+              name="phone"
+              [(ngModel)]="form.phone"
+              type="tel"
+              maxlength="30"
+              placeholder="Teléfono de contacto"
+            />
+          </div>
+          <div class="field full-width">
+            <ion-label for="branch-address">Dirección</ion-label>
+            <ion-input
+              id="branch-address"
+              name="address"
+              [(ngModel)]="form.address"
+              maxlength="250"
+              placeholder="Calle, número, colonia, ciudad y CP"
+            />
+          </div>
+          <div class="field">
+            <ion-label for="tax-rate">IVA (%)</ion-label>
+            <ion-input
+              id="tax-rate"
+              name="taxRate"
+              [(ngModel)]="form.taxRatePercent"
+              type="number"
+              min="0"
+              max="100"
+              step="0.01"
+            />
+            <small>Se guarda como puntos base enteros.</small>
+          </div>
+          <div class="field">
+            <ion-label for="opening-hours">Horario</ion-label>
+            <ion-input
+              id="opening-hours"
+              name="openingHours"
+              [(ngModel)]="form.openingHours"
+              maxlength="160"
+              placeholder="Lun–Sáb, 9:00–18:00"
+            />
+          </div>
+          <div class="field full-width">
+            <ion-label for="receipt-header">Encabezado del ticket</ion-label>
+            <ion-textarea
+              id="receipt-header"
+              name="receiptHeader"
+              [(ngModel)]="form.receiptHeader"
+              autoGrow="true"
+              maxlength="300"
+              placeholder="Texto opcional debajo del nombre del negocio"
+            />
+          </div>
+          <div class="field full-width">
+            <ion-label for="receipt-footer">Pie del ticket</ion-label>
+            <ion-textarea
+              id="receipt-footer"
+              name="receiptFooter"
+              [(ngModel)]="form.receiptFooter"
+              autoGrow="true"
+              maxlength="300"
+              placeholder="Ej. Gracias por su compra"
+            />
+          </div>
+        </div>
+        <div class="form-actions">
+          <ion-button fill="outline" color="medium" type="button" (click)="cancelForm()">Cancelar</ion-button>
+          <ion-button type="submit" [disabled]="saving">{{ saving ? 'Guardando…' : 'Guardar sucursal' }}</ion-button>
+        </div>
+      </form>
+    </section>
+    } @if (loading) {
+    <div class="empty-state">Cargando sucursales…</div>
+    } @else if (!branches.length && !showForm) {
+    <section class="empty-state">
+      <div class="empty-mark">＋</div>
+      <h2>Aún no hay sucursales</h2>
+      <p>Crea la primera sucursal para empezar a configurar la operación del negocio.</p>
+      <ion-button (click)="startCreate()">Crear sucursal</ion-button>
+    </section>
+    } @else if (branches.length) {
+    <section class="branch-list" aria-label="Sucursales activas">
+      @for (branch of branches; track branch.id) {
+      <ion-card class="branch-card">
+        <ion-card-content>
+          <div class="branch-main">
+            <div class="branch-avatar">{{ branch.name.slice(0, 1).toLocaleUpperCase('es-MX') }}</div>
+            <div class="branch-info">
+              <h2>{{ branch.name }}</h2>
+              <p>{{ businessTypeName(branch.business_type) }} · {{ branch.timezone }}</p>
+              @if (branch.settings['address']) {
+              <p>{{ branch.settings['address'] }}</p>
+              }
+            </div>
+            <div class="module-tags">
+              @for (module of branch.modules; track module) {
+              <span>{{ moduleName(module) }}</span>
+              }
+            </div>
+          </div>
+          <div class="branch-actions">
+            <ion-button fill="clear" (click)="clone(branch)" [disabled]="cloningBranchId !== null">
+              {{ cloningBranchId === branch.id ? 'Clonando…' : 'Clonar' }}
+            </ion-button>
+            <ion-button fill="clear" (click)="startEdit(branch)">Editar</ion-button>
+            <ion-button fill="clear" color="danger" (click)="deactivate(branch)">Desactivar</ion-button>
+          </div>
+        </ion-card-content>
+      </ion-card>
+      }
+    </section>
+    }
+  </main>
+</ion-content>

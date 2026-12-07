@@ -1,36 +1,124 @@
-<ion-header>
+<ion-header class="ion-no-border">
   <ion-toolbar>
-    <ion-title>POS</ion-title>
+    <ion-title>POS <span class="brand-caption">MULTI-SUCURSAL</span></ion-title>
+    <ion-button slot="end" fill="clear" color="medium" (click)="logout()"> Cerrar sesión </ion-button>
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="ion-padding">
-  <p>Sesión: <strong>{{ auth.user()?.email }}</strong></p>
-
-  <h3>Membresías</h3>
-  <ul>
-    @for (m of auth.memberships(); track m.id) {
-      <li>
-        {{ m.role }} ·
-        {{ m.branch_id ? 'una sucursal' : 'todas las sucursales' }}
-      </li>
-    } @empty {
-      <li>Sin membresías</li>
+<ion-content>
+  <main class="dashboard">
+    @if (auth.usingOfflineProfile()) {
+    <div class="notice info" role="status">
+      Sin conexión: usando permisos y sucursales guardados en este dispositivo. La copia vence en 24 horas.
+    </div>
     }
-  </ul>
+    <section class="welcome">
+      <div>
+        <p class="eyebrow">PANEL DE OPERACIÓN</p>
+        <h1>Hola, {{ auth.user()?.email }}</h1>
+        <p class="subheading">Administra tu operación desde un solo lugar.</p>
+      </div>
+      <div class="context-selectors">
+        @if (auth.organizations().length > 1) {
+        <ion-label>Negocio</ion-label>
+        <ion-select
+          aria-label="Negocio activo"
+          interface="popover"
+          [value]="auth.activeOrganizationId()"
+          (ionChange)="selectOrganization($event)"
+        >
+          @for (organization of auth.organizations(); track organization.id) {
+          <ion-select-option [value]="organization.id">{{ organization.name }}</ion-select-option>
+          }
+        </ion-select>
+        } @else {
+        <div class="organization-name">{{ auth.activeOrganization()?.name || 'Mi negocio' }}</div>
+        }
 
-  <h3>Permisos (prueba de la directiva)</h3>
-  <ion-button *appCan="'branches.manage'" color="primary">
-    Nueva sucursal (branches.manage)
-  </ion-button>
-  <ion-button *appCan="'sales.create'" color="success">
-    Nueva venta (sales.create)
-  </ion-button>
-  <ion-button *appCan="'audit.view'" color="medium">
-    Ver auditoría (audit.view)
-  </ion-button>
+        <ion-label>Sucursal activa</ion-label>
+        @if (auth.availableBranches().length > 0) {
+        <ion-select
+          aria-label="Sucursal activa"
+          interface="popover"
+          [value]="auth.activeBranchId()"
+          (ionChange)="selectBranch($event)"
+        >
+          @for (branch of auth.availableBranches(); track branch.id) {
+          <ion-select-option [value]="branch.id">{{ branch.name }}</ion-select-option>
+          }
+        </ion-select>
+        } @else {
+        <p class="empty-context">No hay sucursales disponibles para tu cuenta.</p>
+        }
+      </div>
+    </section>
 
-  <ion-button class="ion-margin-top" expand="block" color="danger" fill="outline" (click)="logout()">
-    Cerrar sesión
-  </ion-button>
+    @if (auth.activeBranch(); as branch) {
+    <section class="branch-summary" aria-label="Resumen de sucursal">
+      <div>
+        <span class="summary-label">GIRO</span>
+        <strong>{{ businessTypeNames[branch.business_type] || branch.business_type }}</strong>
+      </div>
+      <div>
+        <span class="summary-label">ZONA HORARIA</span>
+        <strong>{{ branch.timezone }}</strong>
+      </div>
+      <div>
+        <span class="summary-label">TU ACCESO</span>
+        <strong>{{ auth.memberships().length }} asignación(es)</strong>
+      </div>
+    </section>
+
+    <section class="section-heading">
+      <div>
+        <p class="eyebrow">ESPACIO DE TRABAJO</p>
+        <h2>Herramientas de la sucursal</h2>
+      </div>
+      @if (auth.can('branches.manage')) {
+      <ion-button fill="outline" color="primary" (click)="manageBranches()"> Administrar sucursales </ion-button>
+      }
+    </section>
+
+    <div class="module-grid">
+      @for (module of visibleModuleShortcuts(); track module.key) {
+      <ion-card class="module-card">
+        <ion-card-header>
+          <div class="module-icon">{{ module.title.slice(0, 1) }}</div>
+          <ion-card-title>{{ module.title }}</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <p>{{ module.description }}</p>
+          <ion-button expand="block" fill="outline" (click)="openModule(module.key)">{{ module.action }}</ion-button>
+        </ion-card-content>
+      </ion-card>
+      } @empty {
+      <ion-card class="empty-card">
+        <ion-card-content>
+          <h3>No hay herramientas habilitadas para este acceso</h3>
+          <p>Revisa los módulos de la sucursal o los permisos de tu usuario.</p>
+        </ion-card-content>
+      </ion-card>
+      }
+    </div>
+
+    <section class="section-heading catalog-entry">
+      <div>
+        <p class="eyebrow">CUENTA</p>
+        <h2>PIN personal de acceso rápido</h2>
+      </div>
+      <ion-button fill="outline" (click)="managePin()">Configurar PIN</ion-button>
+    </section>
+
+    } @else {
+    <ion-card class="empty-card">
+      <ion-card-content>
+        <h2>Tu negocio todavía no tiene sucursales activas</h2>
+        <p>Cuando se configure una sucursal, aquí aparecerán sus herramientas de trabajo.</p>
+        @if (auth.can('branches.manage')) {
+        <ion-button fill="outline" (click)="manageBranches()">Administrar sucursales</ion-button>
+        }
+      </ion-card-content>
+    </ion-card>
+    }
+  </main>
 </ion-content>

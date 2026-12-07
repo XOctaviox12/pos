@@ -1,0 +1,83 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-title>POS <span class="brand-caption">BITÁCORA</span></ion-title>
+    <ion-button slot="end" fill="clear" color="medium" (click)="goHome()">Volver al inicio</ion-button>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <main class="page-shell">
+    <header class="page-heading">
+      <div>
+        <p class="eyebrow">{{ auth.activeOrganization()?.name || 'NEGOCIO' }}</p>
+        <h1>Bitácora de actividad</h1>
+        <p class="lead">Registro de cambios de acceso y configuración del negocio.</p>
+      </div>
+      <ion-button fill="outline" (click)="load()" [disabled]="loading">Actualizar</ion-button>
+    </header>
+
+    <section class="audit-filters" aria-label="Filtros de auditoría">
+      <ion-item><ion-input label="Desde" type="date" [(ngModel)]="filter.from"></ion-input></ion-item>
+      <ion-item><ion-input label="Hasta" type="date" [(ngModel)]="filter.to"></ion-input></ion-item>
+      <ion-item
+        ><ion-select label="Sucursal" [(ngModel)]="filter.branchId" interface="popover"
+          ><ion-select-option value="">Todas</ion-select-option>@for (branch of auth.availableBranches(); track
+          branch.id) { <ion-select-option [value]="branch.id">{{ branch.name }}</ion-select-option> }</ion-select
+        ></ion-item
+      >
+      <ion-item
+        ><ion-select label="Acción" [(ngModel)]="filter.action" interface="popover"
+          ><ion-select-option value="">Todas</ion-select-option>@for (action of auditActions; track action) {
+          <ion-select-option [value]="action">{{ actionName(action) }}</ion-select-option> }</ion-select
+        ></ion-item
+      >
+      <ion-item><ion-input label="Correo del actor" type="email" [(ngModel)]="filter.actorEmail"></ion-input></ion-item>
+      <ion-button [disabled]="loading" (click)="load()">Filtrar</ion-button>
+      <ion-button fill="outline" [disabled]="!entries.length" (click)="exportCsv()">Exportar CSV</ion-button>
+    </section>
+
+    @if (errorMessage) {
+    <div class="notice error" role="alert">{{ errorMessage }}</div>
+    } @if (loading) {
+    <div class="empty-state">Cargando actividad…</div>
+    } @else if (!entries.length) {
+    <section class="empty-state">
+      <div class="empty-mark">✓</div>
+      <h2>Aún no hay actividad registrada</h2>
+      <p>Los cambios de configuración y permisos aparecerán aquí.</p>
+    </section>
+    } @else {
+    <section class="audit-list" aria-label="Eventos de auditoría">
+      @for (entry of entries; track entry.id) {
+      <ion-card class="audit-card">
+        <ion-card-content>
+          <div class="event-mark" aria-hidden="true">
+            {{ entry.action === 'removed' || entry.action === 'soft_deleted' ? '−' : '•' }}
+          </div>
+          <div class="event-main">
+            <div class="event-topline">
+              <h2>{{ actionName(entry.action) }} {{ entityName(entry.entity) }}</h2>
+              <time [attr.datetime]="entry.created_at">{{ formatDate(entry) }}</time>
+            </div>
+            @if (detailsSummary(entry)) {
+            <p class="event-details">{{ detailsSummary(entry) }}</p>
+            }
+            <div class="event-meta">
+              <span>{{ entry.actor_email || 'Usuario eliminado' }}</span>
+              <span>{{ branchName(entry) }}</span>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+      }
+    </section>
+
+    @if (entries.length >= pageSize) {
+    <div class="load-more">
+      <ion-button fill="outline" (click)="loadMore()" [disabled]="loadingMore">
+        {{ loadingMore ? 'Cargando…' : 'Cargar actividad anterior' }}
+      </ion-button>
+    </div>
+    } }
+  </main>
+</ion-content>

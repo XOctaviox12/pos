@@ -1,0 +1,43 @@
+<ion-header
+  ><ion-toolbar
+    ><ion-title>PIN personal</ion-title
+    ><ion-button slot="end" fill="clear" (click)="back()">Inicio</ion-button></ion-toolbar
+  ></ion-header
+>
+<ion-content
+  ><main class="pin-page">
+    <section class="pin-card">
+      <p class="eyebrow">ACCESO RÁPIDO</p>
+      <h1>Configura tu PIN</h1>
+      <p>El PIN se deriva con PBKDF2-SHA-256 en este dispositivo. Solo se envía el hash y una sal aleatoria.</p>
+      <ion-item
+        ><ion-input
+          label="PIN (4–12 dígitos)"
+          type="password"
+          inputmode="numeric"
+          autocomplete="new-password"
+          maxlength="12"
+          [(ngModel)]="pin"
+        ></ion-input
+      ></ion-item>
+      <ion-item
+        ><ion-input
+          label="Confirmar PIN"
+          type="password"
+          inputmode="numeric"
+          autocomplete="new-password"
+          maxlength="12"
+          [(ngModel)]="confirmPin"
+        ></ion-input
+      ></ion-item>
+      @if (error) {
+      <p class="error" role="alert">{{ error }}</p>
+      } @if (success) {
+      <p class="success" role="status">{{ success }}</p>
+      }
+      <ion-button expand="block" [disabled]="saving" (click)="save()"
+        >{{ saving ? 'Derivando y guardando…' : 'Guardar PIN' }}</ion-button
+      >
+    </section>
+  </main></ion-content
+>

@@ -1,0 +1,75 @@
+<ion-header
+  ><ion-toolbar
+    ><ion-title>Turno de caja</ion-title
+    ><ion-button slot="end" fill="clear" (click)="back()">Inicio</ion-button></ion-toolbar
+  ></ion-header
+>
+<ion-content>
+  <main class="cash-page">
+    @if (offline) {
+    <p class="notice">
+      Sin conexión: se muestra el turno guardado localmente. Las operaciones de caja requieren conexión.
+    </p>
+    } @if (message) {
+    <p class="success" role="status">{{ message }}</p>
+    } @if (error) {
+    <p class="error" role="alert">{{ error }}</p>
+    } @if (!session) {
+    <section class="cash-card">
+      <p class="eyebrow">INICIO DE TURNO</p>
+      <h1>Abrir caja</h1>
+      <ion-item
+        ><ion-input label="Fondo inicial (MXN)" type="number" min="0" step="0.01" [(ngModel)]="opening"></ion-input
+      ></ion-item>
+      <ion-button expand="block" [disabled]="busy || offline" (click)="open()">Abrir turno</ion-button>
+    </section>
+    } @else {
+    <section class="cash-card">
+      <p class="eyebrow">TURNO ABIERTO · {{ session.opened_at | date:'short' }}</p>
+      <h1>Esperado: {{ money(expectedCents) }}</h1>
+      <p>Fondo inicial: {{ money(session.opening_cents) }}</p>
+      <div class="movement-form">
+        <ion-item
+          ><ion-input
+            label="Importe (MXN)"
+            type="number"
+            min="0.01"
+            step="0.01"
+            [(ngModel)]="amount"
+          ></ion-input></ion-item
+        ><ion-item><ion-input label="Motivo" [(ngModel)]="note" maxlength="500"></ion-input></ion-item>
+        <ion-button [disabled]="busy || offline || amount <= 0" (click)="addMovement('in')"
+          >Registrar entrada</ion-button
+        ><ion-button color="warning" [disabled]="busy || offline || amount <= 0" (click)="addMovement('out')"
+          >Registrar retiro</ion-button
+        >
+      </div>
+    </section>
+    <section class="cash-card">
+      <p class="eyebrow">ARQUEO</p>
+      <ion-item
+        ><ion-input label="Efectivo contado (MXN)" type="number" min="0" step="0.01" [(ngModel)]="counted"></ion-input
+      ></ion-item>
+      <p>Diferencia estimada: {{ money(toCents(counted) - expectedCents) }}</p>
+      @if (unresolvedSales) {
+      <p class="notice">
+        Hay {{ unresolvedSales }} venta(s) local(es) aún sin confirmar; primero sincronízalas o resuelve el conflicto.
+      </p>
+      }<ion-button color="danger" [disabled]="busy || offline || unresolvedSales > 0" (click)="close()"
+        >Cerrar turno</ion-button
+      >
+    </section>
+    <section class="cash-card">
+      <h2>Movimientos manuales</h2>
+      @for (movement of movements; track movement.id) {
+      <div class="movement-row">
+        <span>{{ movement.movement_type === 'in' ? 'Entrada' : 'Retiro' }} · {{ movement.note || 'Sin motivo' }}</span
+        ><strong>{{ movement.movement_type === 'in' ? '+' : '−' }}{{ money(movement.amount_cents) }}</strong>
+      </div>
+      } @empty {
+      <p>Sin entradas ni retiros manuales.</p>
+      }
+    </section>
+    }
+  </main>
+</ion-content>

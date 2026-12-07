@@ -1,0 +1,229 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-title>POS <span class="brand-caption">VENTA</span></ion-title>
+    <ion-button slot="end" fill="clear" color="medium" (click)="goHome()">Volver al inicio</ion-button>
+  </ion-toolbar>
+</ion-header>
+<ion-content>
+  <main class="sales-shell">
+    <header class="sales-heading">
+      <div>
+        <p class="eyebrow">{{ auth.activeOrganization()?.name }} · {{ auth.activeBranch()?.name }}</p>
+        <h1>Nueva venta</h1>
+        <p class="muted">El precio y la tasa fiscal se vuelven a validar al cobrar · F2 buscar · Escáner + Enter</p>
+      </div>
+      <ion-button fill="outline" (click)="load()" [disabled]="loading">Actualizar productos</ion-button>
+    </header>
+    @if (errorMessage) {
+    <div class="notice error" role="alert">{{ errorMessage }}</div>
+    } @if (successMessage) {
+    <div class="notice success" role="status">{{ successMessage }}</div>
+    } @if (offlineCatalog) {
+    <div class="notice pending" role="status">Sin conexión: se usa el catálogo guardado en este dispositivo.</div>
+    } @if (pendingSalesCount) {
+    <div class="notice pending" role="status">
+      {{ pendingSalesCount }} venta(s) esperan sincronización.
+      <ion-button size="small" fill="clear" (click)="load()">Reintentar</ion-button>
+    </div>
+    } @if (conflictingSalesCount) {
+    <div class="notice error" role="alert">
+      {{ conflictingSalesCount }} venta(s) tienen conflicto de precio. Revísalas abajo.
+    </div>
+    } @if (cashSession) {
+    <div class="notice pending">Turno activo · {{ cashSession.id.slice(0, 8) }}</div>
+    } @else {
+    <div class="notice error">
+      Debes abrir un turno de caja antes de vender.
+      <ion-button size="small" fill="clear" (click)="goCash()">Abrir caja</ion-button>
+    </div>
+    }
+
+    <div class="sales-layout">
+      <section class="product-panel">
+        <ion-input
+          #productSearchInput
+          aria-label="Buscar producto"
+          name="search"
+          [(ngModel)]="search"
+          (keyup.enter)="addScannedProduct()"
+          placeholder="Buscar por nombre, SKU o código"
+        />
+        @if (loading) {
+        <div class="empty">Cargando productos…</div>
+        } @else if (!visibleProducts().length) {
+        <div class="empty">No hay productos disponibles en esta sucursal.</div>
+        } @else {
+        <div class="product-grid">
+          @for (product of visibleProducts(); track product.id) {
+          <button class="product-tile" type="button" (click)="add(product)">
+            <strong>{{ product.name }}</strong>
+            <span>{{ product.sku || product.unit }} · {{ money(product.price_cents) }}</span>
+          </button>
+          }
+        </div>
+        }
+      </section>
+
+      <aside class="checkout-panel">
+        <div class="checkout-title">
+          <h2>Venta actual</h2>
+          <span>{{ lines.length }} artículo(s)</span>
+        </div>
+        @if (!lines.length) {
+        <div class="empty cart-empty">Agrega productos para comenzar.</div>
+        }
+        <div class="cart-lines">
+          @for (line of lines; track line.product.id) {
+          <article class="cart-line">
+            <div class="line-info">
+              <strong>{{ line.product.name }}</strong><span>{{ money(line.product.price_cents) }} c/u</span>
+            </div>
+            <ion-input
+              aria-label="Cantidad"
+              type="number"
+              min="0"
+              [step]="10 ** -line.product.quantity_precision"
+              [ngModel]="line.quantity"
+              (ngModelChange)="changeQuantity(line.product.id, $event)"
+              [name]="'qty-' + line.product.id"
+            />
+            <strong>{{ money(lineTotal(line)) }}</strong>
+          </article>
+          }
+        </div>
+
+        <div class="total-row"><span>Total</span><strong>{{ money(totalCents) }}</strong></div>
+        @if (taxCents > 0) {
+        <p class="muted">
+          Impuestos: {{ money(taxCents) }} · incluidos {{ money(includedTaxCents) }} · agregados {{ money(addedTaxCents)
+          }}
+        </p>
+        }
+        <label class="split-toggle">
+          <input type="checkbox" [(ngModel)]="splitPaymentEnabled" (ngModelChange)="setSplitPaymentEnabled($event)" />
+          Dividir el pago entre varias formas
+        </label>
+        @if (splitPaymentEnabled) {
+        <div class="payment-fields">
+          @for (payment of splitPayments; track $index) {
+          <div class="field">
+            <ion-label>Pago {{ $index + 1 }}</ion-label>
+            <ion-select
+              [id]="'split-method-' + $index"
+              [name]="'splitMethod-' + $index"
+              [(ngModel)]="payment.method"
+              interface="popover"
+            >
+              @for (method of availablePaymentMethods($index); track method) {
+              <ion-select-option [value]="method">{{ paymentLabel(method) }}</ion-select-option>
+              }
+            </ion-select>
+            <ion-input
+              [aria-label]="'Importe de pago ' + ($index + 1)"
+              [name]="'splitAmount-' + $index"
+              [(ngModel)]="payment.amount"
+              type="number"
+              min="0.01"
+              step="0.01"
+            />
+            @if (splitPayments.length > 2) {
+            <ion-button size="small" fill="clear" color="danger" (click)="removeSplitPayment($index)"
+              >Quitar</ion-button
+            >
+            }
+          </div>
+          } @if (splitPayments.length < 3) {
+          <ion-button fill="outline" size="small" (click)="addSplitPayment()">Agregar forma de pago</ion-button>
+          }
+          <small [class.error-text]="!splitPaymentsValid">
+            Asignado: {{ money(splitPaymentTotalCents) }} de {{ money(totalCents) }} · el efectivo debe cubrirse exacto
+            en un pago dividido.
+          </small>
+        </div>
+        } @else {
+        <div class="payment-fields">
+          <div class="field">
+            <ion-label for="payment-method">Forma de pago</ion-label>
+            <ion-select
+              id="payment-method"
+              name="paymentMethod"
+              [ngModel]="paymentMethod"
+              (ngModelChange)="setPaymentMethod($event)"
+              interface="popover"
+            >
+              <ion-select-option value="cash">Efectivo</ion-select-option>
+              <ion-select-option value="card">Tarjeta</ion-select-option>
+              <ion-select-option value="transfer">Transferencia</ion-select-option>
+            </ion-select>
+          </div>
+          @if (paymentMethod === 'cash') {
+          <div class="field">
+            <ion-label for="received">Recibido en MXN</ion-label>
+            <ion-input id="received" name="received" [(ngModel)]="received" type="number" min="0" step="0.01" />
+            <small>Cambio: {{ money(changeCents) }}</small>
+          </div>
+          }
+        </div>
+        }
+        <ion-button
+          expand="block"
+          [disabled]="saving || !cashSession || !lines.length || totalCents <= 0 || (splitPaymentEnabled && !splitPaymentsValid)"
+          (click)="finishSale()"
+        >
+          {{ saving ? 'Registrando…' : 'Cobrar ' + money(totalCents) }}
+        </ion-button>
+        @if (lines.length) {
+        <ion-button expand="block" fill="outline" [disabled]="saving" (click)="holdSale()"
+          >Guardar venta en espera</ion-button
+        >
+        }
+      </aside>
+    </div>
+    @if (heldSales.length) {
+    <section class="local-history">
+      <h2>Ventas en espera en este dispositivo</h2>
+      @for (draft of heldSales; track draft.id) {
+      <article class="history-row">
+        <div class="history-info">
+          <strong>{{ money(draft.estimated_total_cents) }} · {{ draft.items.length }} partida(s)</strong>
+          <span>Guardada {{ draft.saved_at.slice(0, 16).replace('T', ' ') }} · {{ draft.id.slice(0, 8) }}</span>
+          <small>El precio se valida al cobrar; si cambió, revisa el carrito y actualiza el catálogo.</small>
+        </div>
+        @if (isHeldSaleActive(draft.id)) {
+        <ion-button size="small" fill="outline" disabled>En el carrito</ion-button>
+        } @else {
+        <ion-button size="small" fill="outline" [disabled]="saving" (click)="restoreHeldSale(draft)"
+          >Recuperar</ion-button
+        >
+        }
+        <ion-button size="small" fill="clear" color="danger" [disabled]="saving" (click)="discardHeldSale(draft)"
+          >Eliminar</ion-button
+        >
+      </article>
+      }
+    </section>
+    } @if (localHistory.length) {
+    <section class="local-history">
+      <h2>Ventas de este dispositivo</h2>
+      @for (sale of localHistory; track sale.sale_id) {
+      <article class="history-row">
+        <div class="history-info">
+          <strong>{{ money(sale.total_cents) }}</strong>
+          <span>{{ sale.created_at }} · {{ sale.items.length }} partida(s) · {{ sale.payment_method }}</span>
+          @if (sale.status === 'conflict' && sale.error) { <small>{{ sale.error }}</small> }
+        </div>
+        <span class="sale-state" [class.conflict-state]="sale.status === 'conflict'"
+          >{{ sale.status === 'synced' ? 'Sincronizada' : sale.status === 'pending' ? 'Pendiente' : 'Requiere revisión'
+          }}</span
+        >
+        @if (sale.status === 'conflict') {
+        <ion-button size="small" fill="clear" color="danger" (click)="discardConflict(sale)"
+          >Descartar borrador</ion-button
+        >
+        }
+      </article>
+      }
+    </section>
+    }
+  </main>
+</ion-content>

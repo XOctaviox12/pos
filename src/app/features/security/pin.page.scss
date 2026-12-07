@@ -1,0 +1,28 @@
+.pin-page {
+  max-width: 560px;
+  margin: auto;
+  padding: 24px;
+}
+.pin-card {
+  display: grid;
+  gap: 14px;
+  border: 1px solid var(--ion-color-light-shade);
+  border-radius: 16px;
+  padding: 24px;
+  background: var(--ion-card-background, #fff);
+}
+.pin-card h1 {
+  margin: 0;
+}
+.eyebrow {
+  color: var(--ion-color-medium);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.error {
+  color: var(--ion-color-danger);
+}
+.success {
+  color: var(--ion-color-success);
+}

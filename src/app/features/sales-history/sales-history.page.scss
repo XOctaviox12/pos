@@ -1,0 +1,128 @@
+.history-page {
+  max-width: 900px;
+  margin: auto;
+  padding: 24px;
+}
+.history-card {
+  border: 1px solid var(--ion-color-light-shade);
+  border-radius: 16px;
+  padding: 20px;
+}
+.filters,
+.sale-card header,
+.sale-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.filters ion-item {
+  flex: 1 1 160px;
+}
+.sale-card {
+  padding: 18px 0;
+  border-bottom: 1px solid var(--ion-color-light);
+}
+.sale-card header small {
+  display: block;
+  color: var(--ion-color-medium);
+}
+.sale-total {
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+}
+.sale-total small {
+  color: var(--ion-color-medium);
+}
+.sale-line {
+  padding: 7px 0;
+}
+.payment {
+  color: var(--ion-color-medium);
+  font-size: 0.9rem;
+}
+.error {
+  color: var(--ion-color-danger);
+}
+.printer-settings {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0;
+  padding: 16px;
+  border: 1px solid var(--ion-color-light-shade);
+  border-radius: 12px;
+  background: var(--ion-color-light, #f7f8f7);
+}
+.printer-settings h2,
+.printer-settings p {
+  margin: 0;
+}
+.printer-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 8px;
+}
+.success {
+  color: var(--ion-color-success-shade);
+}
+.muted {
+  color: var(--ion-color-medium);
+}
+.return-history,
+.return-editor {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid var(--ion-color-light-shade);
+  border-radius: 12px;
+  background: var(--ion-color-light, #f8f9f8);
+}
+.return-entry {
+  display: grid;
+  gap: 5px;
+  padding: 8px 0;
+  border-top: 1px solid var(--ion-color-light-shade);
+}
+.return-line,
+.return-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.return-line input {
+  width: 130px;
+  padding: 8px;
+  border: 1px solid var(--ion-color-light-shade);
+  border-radius: 8px;
+}
+.receipt-print {
+  display: none;
+}
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  .receipt-print {
+    display: block !important;
+    position: absolute;
+    inset: 0;
+    width: 72mm;
+    padding: 5mm;
+    color: #000;
+    font: 12px monospace;
+  }
+  .receipt-head {
+    text-align: center;
+  }
+  .receipt-print h1 {
+    font-size: 18px;
+  }
+  .receipt-print h2 {
+    border-top: 1px dashed #000;
+    padding-top: 8px;
+  }
+}

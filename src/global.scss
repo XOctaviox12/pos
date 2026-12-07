@@ -1,37 +1,750 @@
-/*
- * App Global CSS
- * ----------------------------------------------------------------------------
- * Put style rules here that you want to apply globally. These styles are for
- * the entire app and not just one component. Additionally, this file can be
- * used as an entry point to import other CSS/Sass files to be included in the
- * output CSS.
- * For more information on global stylesheets, visit the documentation:
- * https://ionicframework.com/docs/layout/global-stylesheets
- */
+/* Core CSS required for Ionic components to work properly. */
+@import '@ionic/angular/css/core.css';
+@import '@ionic/angular/css/normalize.css';
+@import '@ionic/angular/css/structure.css';
+@import '@ionic/angular/css/typography.css';
+@import '@ionic/angular/css/display.css';
+@import '@ionic/angular/css/padding.css';
+@import '@ionic/angular/css/float-elements.css';
+@import '@ionic/angular/css/text-alignment.css';
+@import '@ionic/angular/css/text-transformation.css';
+@import '@ionic/angular/css/flex-utils.css';
 
-/* Core CSS required for Ionic components to work properly */
-@import "@ionic/angular/css/core.css";
+/* Shared POS visual system: consistent surfaces, controls and focus states. */
+html {
+  color-scheme: light;
+  background: #f5f7f5;
+}
 
-/* Basic CSS for apps built with Ionic */
-@import "@ionic/angular/css/normalize.css";
-@import "@ionic/angular/css/structure.css";
-@import "@ionic/angular/css/typography.css";
-@import "@ionic/angular/css/display.css";
+body {
+  min-width: 320px;
+  background: #f5f7f5;
+  color: #1d2d27;
+  font-family:
+    Inter,
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
 
-/* Optional CSS utils that can be commented out */
-@import "@ionic/angular/css/padding.css";
-@import "@ionic/angular/css/float-elements.css";
-@import "@ionic/angular/css/text-alignment.css";
-@import "@ionic/angular/css/text-transformation.css";
-@import "@ionic/angular/css/flex-utils.css";
+ion-app {
+  background: #f5f7f5;
+}
 
-/**
- * Ionic Dark Mode
- * -----------------------------------------------------
- * For more info, please see:
- * https://ionicframework.com/docs/theming/dark-mode
- */
+ion-content {
+  --background: #f5f7f5;
+  --color: #1d2d27;
+}
 
-/* @import "@ionic/angular/css/palettes/dark.always.css"; */
-/* @import "@ionic/angular/css/palettes/dark.class.css"; */
-@import '@ionic/angular/css/palettes/dark.system.css';
+ion-header {
+  z-index: 20;
+  box-shadow: 0 2px 10px rgb(22 48 35 / 3%);
+}
+
+ion-toolbar {
+  --background: #ffffff;
+  --color: #1d2d27;
+  --border-color: #e2e9e3;
+  --min-height: 62px;
+}
+
+ion-title {
+  color: #1d2d27;
+  font-weight: 750;
+  letter-spacing: -0.025em;
+}
+
+ion-button {
+  --border-radius: 10px;
+  --box-shadow: none;
+  --padding-start: 15px;
+  --padding-end: 15px;
+  min-height: 40px;
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+ion-button[fill='clear'] {
+  --padding-start: 9px;
+  --padding-end: 9px;
+}
+
+ion-card {
+  --background: #ffffff;
+  --color: #1d2d27;
+  border: 1px solid #e4ebe5;
+  border-radius: 15px;
+  box-shadow: 0 3px 12px rgb(27 53 38 / 4%);
+}
+
+ion-card-title {
+  color: #1d2d27;
+  font-weight: 700;
+}
+
+ion-input,
+ion-textarea,
+ion-select {
+  --highlight-color-focused: #176b4b;
+  --highlight-color-valid: #176b4b;
+  --placeholder-color: #89968f;
+  --placeholder-opacity: 1;
+  color: #263a30;
+  font-size: 14px;
+}
+
+ion-item {
+  --background: #ffffff;
+  --color: #263a30;
+  --border-color: #e4ebe5;
+  --highlight-color-focused: #176b4b;
+  --min-height: 48px;
+}
+
+ion-label {
+  color: #40544a;
+}
+
+.csv-hint {
+  margin: 8px 0 14px;
+  color: #718078;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.import-report {
+  margin: 0 0 16px;
+  padding: 14px 16px;
+  color: #33443b;
+  background: #f1f6f1;
+  border: 1px solid #dbe8dc;
+  border-radius: 12px;
+  font-size: 13px;
+}
+
+.import-report-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.import-report p {
+  margin: 8px 0 0;
+}
+
+.import-report ul {
+  display: grid;
+  gap: 4px;
+  margin: 8px 0;
+  padding-left: 20px;
+}
+
+.import-report li,
+.import-report small {
+  color: #755146;
+  font-size: 12px;
+}
+
+input,
+select,
+textarea,
+button {
+  font: inherit;
+}
+
+button,
+ion-button,
+input,
+select,
+textarea,
+a,
+[role='button'] {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 3px solid rgb(44 115 111 / 35%);
+  outline-offset: 2px;
+}
+
+::selection {
+  color: #123829;
+  background: #cde7d7;
+}
+
+@media (max-width: 640px) {
+  ion-toolbar {
+    --min-height: 56px;
+  }
+
+  ion-title {
+    font-size: 16px;
+  }
+
+  ion-button {
+    --padding-start: 12px;
+    --padding-end: 12px;
+    min-height: 42px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Dashboard: an operational overview rather than a list of raw links. */
+.welcome {
+  position: relative;
+  align-items: center !important;
+  padding: 27px 30px !important;
+  background: linear-gradient(112deg, #e7f1e9, #f1f6f0 62%, #e6efe8);
+  border: 1px solid #d9e7dc;
+  border-radius: 18px;
+}
+
+.welcome h1 {
+  color: #183c2d;
+}
+
+.branch-summary {
+  margin-top: 16px;
+  box-shadow: 0 8px 22px rgb(29 62 42 / 4%);
+}
+
+.module-card {
+  overflow: hidden;
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease,
+    border-color 160ms ease;
+}
+
+.module-card:hover {
+  transform: translateY(-2px);
+  border-color: #c9ddcd;
+  box-shadow: 0 9px 22px rgb(25 62 41 / 8%);
+}
+
+.module-card ion-button {
+  --border-color: #d7e4da;
+  --color: #176b4b;
+}
+
+/* Shared page headers and elevated work surfaces. */
+.page-heading,
+.sales-heading,
+.inventory-heading,
+.orders-page > .page-heading {
+  position: relative;
+  padding: 22px 24px;
+  background: linear-gradient(110deg, #fff 0%, #f7faf7 100%);
+  border: 1px solid #e2eae3;
+  border-radius: 15px;
+}
+
+.page-heading h1,
+.sales-heading h1,
+.inventory-heading h1,
+.orders-page > .page-heading h1 {
+  color: #18382b;
+}
+
+.page-heading .lead,
+.sales-heading .muted,
+.inventory-heading .muted {
+  max-width: 680px;
+}
+
+.form-panel,
+.movement-form,
+.composer,
+.report-card,
+.history-card,
+.cash-card,
+.purchase-card,
+.pin-card {
+  box-shadow: 0 6px 22px rgb(27 53 38 / 4%);
+}
+
+.eyebrow {
+  color: #5d806a !important;
+  letter-spacing: 0.15em !important;
+}
+
+.empty-state,
+.empty-card {
+  background: linear-gradient(145deg, #fff, #f8faf8);
+  border-color: #e2eae3;
+}
+
+.notice {
+  border-radius: 11px;
+}
+
+/* Checkout: catalog search and cart have distinct, easy-to-scan roles. */
+.sales-layout {
+  gap: 20px !important;
+}
+
+.product-panel,
+.checkout-panel {
+  border-color: #e1e9e2 !important;
+  border-radius: 16px !important;
+  box-shadow: 0 7px 24px rgb(24 55 36 / 5%);
+}
+
+.product-panel {
+  min-height: 430px;
+}
+
+.product-panel > ion-input {
+  --background: #f5f8f5 !important;
+  --border-radius: 10px;
+  min-height: 46px;
+}
+
+.product-tile {
+  min-height: 88px;
+  padding: 14px !important;
+  background: linear-gradient(150deg, #fff, #f8fbf8) !important;
+  border: 1px solid #e3ebe4 !important;
+  border-radius: 12px !important;
+  text-align: left;
+  transition:
+    border-color 140ms ease,
+    transform 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.product-tile:hover {
+  transform: translateY(-1px);
+  border-color: #a9c9b1 !important;
+  box-shadow: 0 6px 15px rgb(23 107 75 / 8%);
+}
+
+.checkout-panel {
+  position: sticky;
+  top: 12px;
+}
+
+.checkout-title {
+  padding-bottom: 14px;
+  border-bottom: 1px solid #e9eeea;
+}
+
+.total-row {
+  margin-top: 10px;
+  padding: 16px 0;
+  border-top: 1px solid #dfe8e0;
+}
+
+.total-row strong {
+  color: #145c3f;
+  font-size: 25px;
+  letter-spacing: -0.04em;
+}
+
+/* Stock, orders and purchasing: useful status and history emphasis. */
+.inventory-row,
+.transfer-row,
+.receipt-row,
+.purchase-line,
+.movement-row {
+  border-color: #e7ede8 !important;
+}
+
+.inventory-row {
+  border-radius: 11px;
+  transition: background 140ms ease;
+}
+
+.inventory-row:hover,
+.transfer-row:hover,
+.receipt-row:hover {
+  background: #f7faf7;
+}
+
+.stock {
+  color: #176b4b;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+.low-stock {
+  border: 1px solid #f0d9b9;
+  background: #fff8ee;
+}
+
+.order-card {
+  overflow: hidden;
+  border-radius: 15px !important;
+  transition:
+    box-shadow 140ms ease,
+    transform 140ms ease;
+}
+
+.order-card:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 9px 24px rgb(27 53 38 / 7%) !important;
+}
+
+.status-pill,
+.queue-count,
+.role-tag,
+.module-tags span {
+  border-radius: 999px !important;
+  font-weight: 700;
+}
+
+.purchase-card > h1,
+.cash-card h1,
+.report-page > .report-card h1,
+.history-card > h1 {
+  color: #18382b;
+  letter-spacing: -0.045em;
+}
+
+.purchase-line,
+.receipt-row {
+  padding: 13px 10px !important;
+  border-radius: 9px;
+}
+
+/* Reporting and histories: clear numeric hierarchy, dates and audit trail. */
+.metric {
+  min-height: 122px;
+  align-content: space-between;
+  border: 1px solid #e2eae3;
+  box-shadow: 0 4px 14px rgb(27 53 38 / 3%);
+}
+
+.metric strong,
+.sale-total strong,
+.order-total,
+.product-price {
+  font-variant-numeric: tabular-nums;
+}
+
+.metric.profit {
+  border-color: #cfe3d3;
+  background: linear-gradient(145deg, #e7f5e9, #f3faf3);
+}
+
+.metric.inventory-value {
+  border-color: #d8dfef;
+  background: linear-gradient(145deg, #edf1fb, #f7f8fd);
+}
+
+.report-row {
+  min-height: 45px;
+  padding: 9px 10px;
+  border-bottom: 1px solid #edf1ed;
+}
+
+.report-row:last-child {
+  border-bottom: 0;
+}
+
+.sale-card {
+  margin: 14px 0;
+  padding: 17px !important;
+  background: #fff;
+  border: 1px solid #e2eae3;
+  border-radius: 13px;
+  box-shadow: 0 4px 13px rgb(27 53 38 / 3%);
+}
+
+.audit-card,
+.member-card,
+.branch-card,
+.product-card,
+.category-card {
+  transition:
+    transform 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.audit-card:hover,
+.member-card:hover,
+.branch-card:hover,
+.product-card:hover,
+.category-card:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgb(27 53 38 / 7%);
+}
+
+.event-mark,
+.member-avatar,
+.branch-avatar,
+.product-symbol {
+  box-shadow: inset 0 0 0 1px rgb(23 107 75 / 8%);
+}
+
+.printer-settings,
+.return-editor,
+.return-history,
+.supplier-editor,
+.supplier-list {
+  background: #f7faf7 !important;
+  border-color: #e1e9e2 !important;
+}
+
+/* Distinct visual treatment for each operational workspace. */
+.catalog-toolbar {
+  padding: 12px;
+  background: #fff;
+  border: 1px solid #e2eae3;
+  border-radius: 12px;
+}
+
+.tabs {
+  display: flex;
+  gap: 5px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 18px 0;
+  padding: 5px;
+  background: #eaf0eb;
+  border: 1px solid #dfe7e0;
+  border-radius: 12px;
+}
+
+.tabs button {
+  min-height: 40px;
+  padding: 0 15px;
+  color: #64756a;
+  background: transparent;
+  border: 0;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.tabs button.selected {
+  color: #1b5138;
+  background: #fff;
+  box-shadow: 0 2px 6px rgb(30 64 42 / 9%);
+}
+
+.tabs button span {
+  margin-left: 4px;
+  color: #718078;
+  font-size: 10px;
+}
+
+.cash-page > .cash-card,
+.report-page > .report-card:first-child,
+.history-card,
+.audit-filters {
+  background: linear-gradient(130deg, #fff, #f8faf8);
+}
+
+.cash-card h1 {
+  color: #145c3f;
+  font-size: clamp(28px, 4vw, 40px) !important;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.055em;
+}
+
+.cash-card > ion-button[expand='block'] {
+  margin-top: 14px;
+  min-height: 48px;
+}
+
+.audit-filters {
+  padding: 13px;
+  border: 1px solid #e2eae3;
+  border-radius: 13px;
+  box-shadow: 0 4px 14px rgb(27 53 38 / 3%);
+}
+
+.audit-card {
+  position: relative;
+  margin-left: 7px !important;
+}
+
+.audit-card::before {
+  content: '';
+  position: absolute;
+  top: 28px;
+  bottom: -12px;
+  left: -8px;
+  width: 2px;
+  background: #dfe9e1;
+}
+
+.audit-card:last-child::before {
+  display: none;
+}
+
+.composer {
+  border-top: 3px solid #3f8a61 !important;
+}
+
+.queue-section {
+  margin-top: 25px;
+}
+
+.history-card {
+  box-shadow: 0 7px 22px rgb(27 53 38 / 4%);
+}
+
+.history-page .sale-card header {
+  padding-bottom: 12px;
+  border-bottom: 1px solid #ebefeb;
+}
+
+.sale-total strong {
+  color: #155f41;
+  font-size: 20px;
+}
+
+.pin-page {
+  min-height: calc(100% - 24px);
+  display: grid;
+  align-content: center;
+}
+
+.pin-card {
+  border-top: 3px solid #28794f !important;
+}
+
+.pin-card > p:not(.eyebrow):not(.error):not(.success) {
+  color: #697970;
+  line-height: 1.65;
+}
+
+.branch-card,
+.member-card {
+  overflow: hidden;
+}
+
+.branch-card .branch-avatar,
+.member-card .member-avatar {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  font-size: 16px;
+}
+
+.branch-card .branch-info h2,
+.member-card .member-info h2 {
+  color: #243a2e;
+  letter-spacing: -0.02em;
+}
+
+.branch-actions,
+.member-actions {
+  gap: 4px;
+}
+
+.product-card .product-symbol {
+  flex: 0 0 39px;
+  border-radius: 11px;
+}
+
+.product-card .product-price {
+  color: #155f41;
+  font-size: 15px;
+}
+
+.report-page > .report-card:first-child {
+  padding: 23px;
+}
+
+.report-page .section-title h2,
+.report-page .report-card > h2 {
+  color: #243a2e;
+  font-size: 16px;
+  letter-spacing: -0.02em;
+}
+
+.report-page .report-row strong {
+  color: #244b35;
+  font-variant-numeric: tabular-nums;
+}
+
+.report-page .date-row ion-item {
+  --background: #fff;
+  border: 1px solid #e2eae3;
+  border-radius: 9px;
+}
+
+.supplier-editor,
+.supplier-list {
+  border-radius: 13px;
+}
+
+.supplier-row + .supplier-row {
+  border-top: 1px solid #e5ece6;
+}
+
+.product-picker select,
+.composer input,
+.composer select,
+.composer textarea {
+  min-height: 42px;
+  padding: 9px 11px;
+  color: #263a30;
+  background: #fbfcfb;
+  border: 1px solid #dfe7e0;
+  border-radius: 9px;
+}
+
+@media (max-width: 900px) {
+  .checkout-panel {
+    position: static;
+  }
+}
+
+@media (max-width: 640px) {
+  .welcome {
+    padding: 21px 18px !important;
+  }
+
+  .page-heading,
+  .sales-heading,
+  .inventory-heading,
+  .orders-page > .page-heading {
+    padding: 18px 16px;
+  }
+
+  .sale-card {
+    padding: 13px !important;
+  }
+
+  .metric {
+    min-height: 100px;
+    padding: 14px;
+  }
+
+  .tabs {
+    width: 100%;
+  }
+
+  .tabs button {
+    flex: 1;
+    padding-inline: 8px;
+  }
+
+  .audit-filters {
+    padding: 9px;
+  }
+}

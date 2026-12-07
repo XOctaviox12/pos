@@ -1,0 +1,378 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-title>POS <span class="brand-caption">CATÁLOGO</span></ion-title>
+    <ion-button slot="end" fill="clear" color="medium" (click)="goHome()">Volver al inicio</ion-button>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <main class="page-shell">
+    <header class="page-heading">
+      <div>
+        <p class="eyebrow">
+          {{ auth.activeOrganization()?.name || 'NEGOCIO' }} · {{ auth.activeBranch()?.name || 'SUCURSAL' }}
+        </p>
+        <h1>Catálogo</h1>
+        <p class="lead">Productos, categorías y precios de esta sucursal.</p>
+      </div>
+      <div class="header-actions">
+        <ion-button fill="outline" (click)="load()" [disabled]="loading">Sincronizar</ion-button>
+        @if (activeTab === 'products') {
+        <ion-button (click)="startProduct()">Nuevo producto</ion-button>
+        } @else if (activeTab === 'categories') {
+        <ion-button (click)="startCategory()">Nueva categoría</ion-button>
+        } @else {
+        <ion-button (click)="startTax()">Nuevo impuesto</ion-button>
+        }
+      </div>
+    </header>
+
+    <div class="sync-status" [class.pending]="pendingCount > 0" role="status">
+      <span class="sync-dot"></span>
+      {{ syncMessage || 'Preparando catálogo local…' }}
+    </div>
+    @if (errorMessage) {
+    <div class="notice error" role="alert">{{ errorMessage }}</div>
+    } @if (successMessage) {
+    <div class="notice success" role="status">{{ successMessage }}</div>
+    }
+
+    <nav class="tabs" aria-label="Secciones del catálogo">
+      <button
+        type="button"
+        [class.selected]="activeTab === 'products'"
+        (click)="activeTab = 'products'; showForm = false"
+      >
+        Productos <span>{{ products.length }}</span>
+      </button>
+      <button
+        type="button"
+        [class.selected]="activeTab === 'categories'"
+        (click)="activeTab = 'categories'; showForm = false"
+      >
+        Categorías <span>{{ categories.length }}</span>
+      </button>
+      <button type="button" [class.selected]="activeTab === 'taxes'" (click)="activeTab = 'taxes'; showForm = false">
+        Impuestos <span>{{ taxes.length }}</span>
+      </button>
+    </nav>
+
+    @if (showForm && activeTab === 'products') {
+    <section class="form-panel">
+      <div class="form-heading">
+        <div>
+          <p class="eyebrow">{{ editingProduct ? 'ACTUALIZACIÓN' : 'ALTA' }}</p>
+          <h2>{{ editingProduct ? 'Editar producto' : 'Nuevo producto' }}</h2>
+        </div>
+        <ion-button fill="clear" color="medium" (click)="cancelForm()">Cancelar</ion-button>
+      </div>
+      <form (ngSubmit)="saveProduct()">
+        <div class="form-grid">
+          <div class="field">
+            <ion-label for="product-name">Nombre *</ion-label
+            ><ion-input
+              id="product-name"
+              name="name"
+              [(ngModel)]="productForm.name"
+              required
+              maxlength="160"
+              placeholder="Nombre del producto"
+            />
+          </div>
+          <div class="field">
+            <ion-label>Categoría</ion-label
+            ><ion-select name="category" [(ngModel)]="productForm.categoryId" interface="popover"
+              ><ion-select-option value="">Sin categoría</ion-select-option>@for (category of categories; track
+              category.id) {<ion-select-option [value]="category.id">{{ category.name }}</ion-select-option
+              >}</ion-select
+            >
+          </div>
+          <div class="field">
+            <ion-label for="product-sku">SKU</ion-label
+            ><ion-input id="product-sku" name="sku" [(ngModel)]="productForm.sku" maxlength="80" />
+          </div>
+          <div class="field">
+            <ion-label for="product-barcode">Código de barras</ion-label
+            ><ion-input id="product-barcode" name="barcode" [(ngModel)]="productForm.barcode" maxlength="80" />
+          </div>
+          <div class="field">
+            <ion-label>Unidad de venta</ion-label
+            ><ion-select name="unit" [(ngModel)]="productForm.unit" interface="popover"
+              ><ion-select-option value="piece">Pieza</ion-select-option
+              ><ion-select-option value="kg">Kilogramo</ion-select-option
+              ><ion-select-option value="g">Gramo</ion-select-option
+              ><ion-select-option value="liter">Litro</ion-select-option
+              ><ion-select-option value="ml">Mililitro</ion-select-option
+              ><ion-select-option value="meter">Metro</ion-select-option
+              ><ion-select-option value="box">Caja</ion-select-option></ion-select
+            >
+          </div>
+          <div class="field">
+            <ion-label for="quantity-precision">Decimales de cantidad (0–3)</ion-label
+            ><ion-input
+              id="quantity-precision"
+              name="quantityPrecision"
+              [(ngModel)]="productForm.quantityPrecision"
+              type="number"
+              min="0"
+              max="3"
+              step="1"
+            />
+          </div>
+          <div class="field">
+            <ion-label for="product-price">Precio en MXN *</ion-label
+            ><ion-input
+              id="product-price"
+              name="price"
+              [(ngModel)]="productForm.price"
+              type="number"
+              min="0"
+              step="0.01"
+              required
+            />
+          </div>
+          <div class="field">
+            <ion-label for="product-cost">Costo en MXN</ion-label
+            ><ion-input
+              id="product-cost"
+              name="cost"
+              [(ngModel)]="productForm.cost"
+              type="number"
+              min="0"
+              step="0.01"
+            />
+          </div>
+          <div class="field">
+            <ion-label>Impuesto aplicado al producto</ion-label>
+            <ion-select name="productTax" [(ngModel)]="productForm.taxId" interface="popover">
+              <ion-select-option value="">Sin impuesto</ion-select-option>
+              @for (tax of taxes; track tax.id) {
+              <ion-select-option [value]="tax.id"
+                >{{ tax.name }} · {{ (tax.rate_basis_points / 100).toFixed(2) }}%</ion-select-option
+              >
+              }
+            </ion-select>
+          </div>
+          <div class="field full-width">
+            <ion-label for="product-description">Descripción</ion-label
+            ><ion-textarea
+              id="product-description"
+              name="description"
+              [(ngModel)]="productForm.description"
+              autoGrow="true"
+              maxlength="500"
+            />
+          </div>
+        </div>
+        <div class="form-actions">
+          <ion-button fill="outline" color="medium" type="button" (click)="cancelForm()">Cancelar</ion-button
+          ><ion-button type="submit" [disabled]="saving">{{ saving ? 'Guardando…' : 'Guardar producto' }}</ion-button>
+        </div>
+      </form>
+    </section>
+    } @if (showForm && activeTab === 'categories') {
+    <section class="form-panel">
+      <div class="form-heading">
+        <div>
+          <p class="eyebrow">ORGANIZACIÓN</p>
+          <h2>{{ editingCategory ? 'Editar categoría' : 'Nueva categoría' }}</h2>
+        </div>
+        <ion-button fill="clear" color="medium" (click)="cancelForm()">Cancelar</ion-button>
+      </div>
+      <form (ngSubmit)="saveCategory()">
+        <div class="form-grid category-form">
+          <div class="field">
+            <ion-label for="category-name">Nombre *</ion-label
+            ><ion-input
+              id="category-name"
+              name="categoryName"
+              [(ngModel)]="categoryForm.name"
+              maxlength="80"
+              required
+              placeholder="Ej. Bebidas"
+            />
+          </div>
+          <div class="field">
+            <ion-label for="category-color">Color</ion-label
+            ><ion-input id="category-color" name="categoryColor" [(ngModel)]="categoryForm.color" type="color" />
+          </div>
+        </div>
+        <div class="form-actions">
+          <ion-button fill="outline" color="medium" type="button" (click)="cancelForm()">Cancelar</ion-button
+          ><ion-button type="submit" [disabled]="saving">Guardar categoría</ion-button>
+        </div>
+      </form>
+    </section>
+    } @if (!showForm && activeTab === 'products') {
+    <section class="catalog-toolbar">
+      <ion-input
+        aria-label="Buscar productos"
+        name="search"
+        [(ngModel)]="search"
+        placeholder="Buscar por nombre, SKU, código o categoría"
+      />
+      <label class="import-button"
+        >Importar CSV<input type="file" hidden accept=".csv,text/csv" (change)="importCsv($event)" [disabled]="saving"
+      /></label>
+    </section>
+    <p class="csv-hint">
+      Acepta encabezados en español o inglés, coma, punto y coma o tabulador, e importes como <code>125.50</code>,
+      <code>125,50</code> o <code>1.250,50</code>. Opcionales: SKU, código de barras, categoría, unidad, costo y
+      descripción.
+    </p>
+    @if (importReport; as report) {
+    <section class="import-report" role="status">
+      <div class="import-report-heading">
+        <strong>{{ report.imported }} de {{ report.total }} filas guardadas localmente</strong>
+        <ion-button fill="clear" size="small" (click)="clearImportReport()">Cerrar</ion-button>
+      </div>
+      @if (report.issues.length) {
+      <p>{{ report.issues.length }} fila(s) requieren atención:</p>
+      <ul>
+        @for (issue of report.issues.slice(0, 20); track $index) {
+        <li>{{ issue }}</li>
+        }
+      </ul>
+      @if (report.issues.length > 20) {
+      <small>Se muestran las primeras 20 filas con errores.</small>
+      } } @else {
+      <p>Sin errores de datos. Los cambios se sincronizarán cuando haya conexión.</p>
+      }
+    </section>
+    } @if (loading && !products.length) {
+    <div class="empty-state">Cargando catálogo local…</div>
+    } @else if (!visibleProducts().length) {
+    <section class="empty-state">
+      <div class="empty-mark">□</div>
+      <h2>{{ search ? 'No se encontraron productos' : 'Todavía no hay productos' }}</h2>
+      <p>Crea el primer producto o importa un CSV para comenzar.</p>
+      <ion-button (click)="startProduct()">Nuevo producto</ion-button>
+    </section>
+    } @else {
+    <section class="product-list" aria-label="Productos">
+      @for (product of visibleProducts(); track product.id) {
+      <ion-card class="product-card"
+        ><ion-card-content
+          ><div class="product-symbol">{{ product.name.slice(0, 1).toLocaleUpperCase('es-MX') }}</div>
+          <div class="product-info">
+            <h2>{{ product.name }}</h2>
+            <p>
+              {{ categoryName(product.category_id) }} · {{ product.unit }}@if (product.sku) { · SKU {{ product.sku }}
+              }@if (product.barcode) { · {{ product.barcode }} }
+            </p>
+          </div>
+          <strong class="product-price">{{ money(product.price_cents) }}</strong>
+          <div class="product-actions">
+            <ion-button fill="clear" (click)="editProduct(product)">Editar</ion-button
+            ><ion-button fill="clear" color="danger" (click)="deactivateProduct(product)">Desactivar</ion-button>
+          </div></ion-card-content
+        ></ion-card
+      >
+      }
+    </section>
+    } } @if (!showForm && activeTab === 'categories') { @if (!categories.length) {
+    <section class="empty-state">
+      <div class="empty-mark">▦</div>
+      <h2>Todavía no hay categorías</h2>
+      <p>Las categorías ayudan a ordenar el catálogo.</p>
+      <ion-button (click)="startCategory()">Nueva categoría</ion-button>
+    </section>
+    } @else {
+    <section class="category-list" aria-label="Categorías">
+      @for (category of categories; track category.id) {<ion-card class="category-card"
+        ><ion-card-content
+          ><strong>{{ category.name }}</strong
+          ><span class="category-count">{{ productCount(category.id) }} productos</span>
+          <div class="category-actions">
+            <ion-button fill="clear" (click)="editCategory(category)">Editar</ion-button
+            ><ion-button
+              fill="clear"
+              color="danger"
+              [disabled]="productCount(category.id) > 0"
+              title="Mueve primero los productos de esta categoría"
+              (click)="deactivateCategory(category)"
+              >Desactivar</ion-button
+            >
+          </div></ion-card-content
+        ></ion-card
+      >}
+    </section>
+    } } @if (showForm && activeTab === 'taxes') {
+    <section class="form-panel">
+      <div class="form-heading">
+        <div>
+          <p class="eyebrow">CONFIGURACIÓN DEL NEGOCIO</p>
+          <h2>{{ editingTax ? 'Editar impuesto' : 'Nuevo impuesto' }}</h2>
+        </div>
+        <ion-button fill="clear" color="medium" (click)="cancelForm()">Cancelar</ion-button>
+      </div>
+      <form (ngSubmit)="saveTax()">
+        <div class="form-grid">
+          <div class="field">
+            <ion-label for="tax-name">Nombre *</ion-label>
+            <ion-input
+              id="tax-name"
+              name="taxName"
+              [(ngModel)]="taxForm.name"
+              maxlength="80"
+              required
+              placeholder="Ej. IVA"
+            />
+          </div>
+          <div class="field">
+            <ion-label for="tax-rate">Tasa (%) *</ion-label>
+            <ion-input
+              id="tax-rate"
+              name="taxRate"
+              [(ngModel)]="taxForm.ratePercent"
+              type="number"
+              min="0"
+              max="100"
+              step="0.01"
+              required
+            />
+          </div>
+          <div class="field">
+            <ion-label>Precio</ion-label>
+            <ion-select name="taxIncluded" [(ngModel)]="taxForm.includedInPrice" interface="popover">
+              <ion-select-option [value]="false">Se agrega al precio</ion-select-option>
+              <ion-select-option [value]="true">Incluido en el precio</ion-select-option>
+            </ion-select>
+          </div>
+        </div>
+        <div class="form-actions">
+          <ion-button fill="outline" color="medium" type="button" (click)="cancelForm()">Cancelar</ion-button>
+          <ion-button type="submit" [disabled]="saving">{{ saving ? 'Guardando…' : 'Guardar impuesto' }}</ion-button>
+        </div>
+      </form>
+    </section>
+    } @if (!showForm && activeTab === 'taxes') { @if (!taxes.length) {
+    <section class="empty-state">
+      <div class="empty-mark">%</div>
+      <h2>Todavía no hay impuestos</h2>
+      <p>Define tasas para usarlas cuando se complete el flujo de venta.</p>
+      <ion-button (click)="startTax()">Nuevo impuesto</ion-button>
+    </section>
+    } @else {
+    <section class="category-list" aria-label="Impuestos del negocio">
+      @for (tax of taxes; track tax.id) {
+      <ion-card class="category-card"
+        ><ion-card-content>
+          <strong>{{ tax.name }}</strong>
+          <span class="category-count"
+            >{{ (tax.rate_basis_points / 100).toFixed(2) }}% · {{ tax.included_in_price ? 'incluido' : 'se agrega'
+            }}</span
+          >
+          <div class="category-actions">
+            <ion-button fill="clear" (click)="editTax(tax)">Editar</ion-button>
+            <ion-button fill="clear" color="danger" [disabled]="saving" (click)="deactivateTax(tax)"
+              >Desactivar</ion-button
+            >
+          </div>
+        </ion-card-content></ion-card
+      >
+      }
+    </section>
+    } }
+  </main>
+</ion-content>

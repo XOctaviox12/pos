@@ -29,6 +29,7 @@
     "@angular/forms": "22.2.6",
     "@angular/platform-browser": "22.2.6",
     "@angular/router": "22.2.6",
+    "@capacitor-community/sqlite": "^8.1.1",
     "@capacitor-mlkit/barcode-scanning": "^8.2.2",
     "@capacitor/android": "^8.6.2",
     "@capacitor/app": "8.1.2",

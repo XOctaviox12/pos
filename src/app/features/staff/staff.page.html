@@ -1,0 +1,113 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-title>POS <span class="brand-caption">EQUIPO</span></ion-title>
+    <ion-button slot="end" fill="clear" color="medium" (click)="goHome()">Volver al inicio</ion-button>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <main class="page-shell">
+    <header class="page-heading">
+      <div>
+        <p class="eyebrow">{{ auth.activeOrganization()?.name || 'NEGOCIO' }}</p>
+        <h1>Equipo y permisos</h1>
+        <p class="lead">Asigna cuentas registradas a una sucursal y define su rol.</p>
+      </div>
+      @if (!showForm) {
+      <ion-button (click)="startCreate()">Agregar usuario</ion-button>
+      }
+    </header>
+
+    <div class="notice info">
+      Agrega el correo de una persona que ya inició sesión en POS. Las invitaciones por correo se configurarán después.
+    </div>
+    @if (errorMessage) {
+    <div class="notice error" role="alert">{{ errorMessage }}</div>
+    } @if (successMessage) {
+    <div class="notice success" role="status">{{ successMessage }}</div>
+    } @if (showForm) {
+    <section class="form-panel">
+      <div class="form-heading">
+        <div>
+          <p class="eyebrow">ASIGNACIÓN DE ACCESO</p>
+          <h2>{{ editingMembershipId ? 'Editar asignación' : 'Agregar usuario' }}</h2>
+        </div>
+        <ion-button fill="clear" color="medium" (click)="cancelForm()">Cancelar</ion-button>
+      </div>
+      <form (ngSubmit)="submit()">
+        <div class="form-grid">
+          <div class="field">
+            <ion-label for="member-email">Correo de la cuenta *</ion-label>
+            <ion-input
+              id="member-email"
+              name="email"
+              [(ngModel)]="email"
+              type="email"
+              required
+              maxlength="254"
+              [readonly]="!!editingMembershipId"
+              placeholder="persona@negocio.com"
+            />
+          </div>
+          <div class="field">
+            <ion-label>Rol *</ion-label>
+            <ion-select name="role" [(ngModel)]="role" interface="popover">
+              @for (option of availableRoles(); track option.value) {
+              <ion-select-option [value]="option.value">{{ option.label }}</ion-select-option>
+              }
+            </ion-select>
+          </div>
+          <div class="field full-width">
+            <ion-label>Sucursal</ion-label>
+            <ion-select name="branch" [(ngModel)]="branchId" interface="popover">
+              <ion-select-option value="">Todas las sucursales</ion-select-option>
+              @for (branch of auth.availableBranches(); track branch.id) {
+              <ion-select-option [value]="branch.id">{{ branch.name }}</ion-select-option>
+              }
+            </ion-select>
+            <small>“Todas” crea una asignación con alcance a todo el negocio.</small>
+          </div>
+        </div>
+        <div class="form-actions">
+          <ion-button fill="outline" color="medium" type="button" (click)="cancelForm()">Cancelar</ion-button>
+          <ion-button type="submit" [disabled]="saving">{{ saving ? 'Guardando…' : 'Guardar acceso' }}</ion-button>
+        </div>
+      </form>
+    </section>
+    } @if (loading) {
+    <div class="empty-state">Cargando equipo…</div>
+    } @else if (!members.length && !showForm) {
+    <section class="empty-state">
+      <div class="empty-mark">◎</div>
+      <h2>No hay usuarios asignados</h2>
+      <p>Agrega una cuenta existente para darle acceso al negocio.</p>
+      <ion-button (click)="startCreate()">Agregar primer usuario</ion-button>
+    </section>
+    } @else if (members.length) {
+    <section class="member-list" aria-label="Miembros del negocio">
+      @for (member of members; track member.membership_id) {
+      <ion-card class="member-card">
+        <ion-card-content>
+          <div class="member-avatar">{{ (member.email || '?').slice(0, 1).toLocaleUpperCase('es-MX') }}</div>
+          <div class="member-info">
+            <h2>{{ member.email || 'Cuenta sin correo' }}</h2>
+            <div class="member-meta">
+              <span class="role-tag">{{ roleName(member.role) }}</span>
+              <span>{{ branchName(member.branch_id) }}</span>
+            </div>
+          </div>
+          <div class="member-actions">
+            @if (member.user_id !== auth.user()?.id) {
+            <ion-button fill="clear" (click)="startEdit(member)">Editar</ion-button>
+            <ion-button fill="clear" color="danger" (click)="remove(member)">Retirar</ion-button>
+            } @else {
+            <span class="self-badge">Tu cuenta</span>
+            }
+          </div>
+        </ion-card-content>
+      </ion-card>
+      }
+    </section>
+    }
+  </main>
+</ion-content>

@@ -1,0 +1,95 @@
+<ion-header
+  ><ion-toolbar
+    ><ion-title>Reporte de ventas</ion-title
+    ><ion-button slot="end" fill="clear" (click)="back()">Inicio</ion-button></ion-toolbar
+  ></ion-header
+>
+<ion-content
+  ><main class="report-page">
+    <section class="report-card">
+      <p class="eyebrow">
+        {{ branchScope === 'current' ? 'SUCURSAL · ' + auth.activeBranch()?.name : 'TODAS TUS SUCURSALES ACCESIBLES' }}
+      </p>
+      <h1>Ventas por periodo</h1>
+      <div class="date-row">
+        <ion-item>
+          <ion-select label="Alcance" [(ngModel)]="branchScope" interface="popover">
+            <ion-select-option value="current">Sucursal actual</ion-select-option>
+            <ion-select-option value="accessible">Todas mis sucursales accesibles</ion-select-option>
+          </ion-select>
+        </ion-item>
+        <ion-item><ion-input label="Desde" type="date" [(ngModel)]="from"></ion-input></ion-item
+        ><ion-item><ion-input label="Hasta" type="date" [(ngModel)]="to"></ion-input></ion-item
+        ><ion-button [disabled]="loading" (click)="load()">Consultar</ion-button>
+      </div>
+    </section>
+    @if (error) {
+    <p class="error" role="alert">{{ error }}</p>
+    } @if (report; as data) {
+    <section class="metric-grid">
+      <article class="metric"><span>Ventas</span><strong>{{ data.saleCount }}</strong></article>
+      <article class="metric"><span>Total cobrado</span><strong>{{ money(data.totalCents) }}</strong></article>
+      <article class="metric">
+        <span>Venta antes de impuestos</span><strong>{{ money(data.netSalesCents) }}</strong>
+      </article>
+      <article class="metric"><span>Impuestos</span><strong>{{ money(data.taxCents) }}</strong></article>
+      <article class="metric">
+        <span>Ticket promedio</span><strong>{{ money(data.saleCount ? data.totalCents / data.saleCount : 0) }}</strong>
+      </article>
+    </section>
+    @if (branchScope === 'accessible' && data.branches.length > 1) {
+    <section class="report-card">
+      <h2>Comparativo por sucursal</h2>
+      @for (branch of data.branches; track branch.id) {
+      <div class="report-row">
+        <span>{{ branch.name }} · {{ branch.saleCount }} ventas</span>
+        <strong>{{ money(branch.totalCents) }}</strong>
+      </div>
+      }
+    </section>
+    }
+    <section class="metric-grid">
+      <article class="metric profit">
+        <span>Utilidad bruta de partidas costeadas</span><strong>{{ money(data.grossProfitCents) }}</strong>
+        <small>Margen {{ grossMarginPercent.toFixed(1) }}% · {{ data.costedLineCount }} partidas con costo</small>
+      </article>
+      <article class="metric">
+        <span>Costo de ventas registrado</span><strong>{{ money(data.costOfGoodsSoldCents) }}</strong>
+        <small>{{ data.uncostedLineCount }} partidas sin snapshot de costo</small>
+      </article>
+      <article class="metric inventory-value">
+        <span>Valor actual del inventario al costo</span><strong>{{ money(data.inventoryValueCents) }}</strong>
+        <small>{{ data.unvaluedInventoryProducts }} productos sin costo configurado</small>
+      </article>
+    </section>
+    @if (data.uncostedLineCount) {
+    <p class="report-note" role="note">
+      La utilidad solo incluye partidas con costo capturado al momento de la venta; ventas anteriores a la migración de
+      snapshots no permiten reconstruir su costo histórico.
+    </p>
+    }
+    <section class="report-card">
+      <div class="section-title">
+        <h2>Medios de pago</h2>
+        <ion-button fill="outline" (click)="exportCsv()">Exportar CSV</ion-button>
+      </div>
+      @for (payment of data.payments; track payment.method) {
+      <div class="report-row"><span>{{ payment.method }}</span><strong>{{ money(payment.amountCents) }}</strong></div>
+      } @empty {
+      <p>Sin ventas en este periodo.</p>
+      }
+    </section>
+    <section class="report-card">
+      <h2>Productos vendidos</h2>
+      @for (product of data.products; track product.name) {
+      <div class="report-row">
+        <span>{{ product.name }} · {{ (product.quantityMilli / 1000).toFixed(3) }}</span
+        ><strong>{{ money(product.totalCents) }}</strong>
+      </div>
+      } @empty {
+      <p>Sin artículos registrados.</p>
+      }
+    </section>
+    }
+  </main></ion-content
+>

@@ -1,0 +1,75 @@
+.report-page {
+  max-width: 1000px;
+  margin: auto;
+  padding: 24px;
+  display: grid;
+  gap: 18px;
+}
+.report-card {
+  border: 1px solid var(--ion-color-light-shade);
+  border-radius: 16px;
+  padding: 20px;
+  background: var(--ion-card-background, #fff);
+}
+.eyebrow {
+  color: var(--ion-color-medium);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.date-row,
+.section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.date-row ion-item {
+  flex: 1 1 180px;
+}
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+}
+.metric {
+  background: var(--ion-color-light);
+  border-radius: 14px;
+  padding: 18px;
+  display: grid;
+  gap: 8px;
+}
+.metric strong {
+  font-size: 1.45rem;
+}
+.metric small {
+  color: var(--ion-color-medium);
+  font-size: 0.76rem;
+}
+.metric.profit {
+  color: #185b3c;
+  background: #eaf6ef;
+}
+.metric.inventory-value {
+  color: #34488b;
+  background: #eef1ff;
+}
+.report-note {
+  margin: 0;
+  padding: 12px 14px;
+  color: #75520c;
+  background: #fff7df;
+  border-radius: 10px;
+  font-size: 0.86rem;
+}
+.report-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--ion-color-light);
+}
+.error {
+  color: var(--ion-color-danger);
+}

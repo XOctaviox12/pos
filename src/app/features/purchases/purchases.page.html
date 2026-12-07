@@ -1,0 +1,251 @@
+<ion-header
+  ><ion-toolbar
+    ><ion-title>Recepción de compras</ion-title
+    ><ion-button slot="end" fill="clear" (click)="back()">Inicio</ion-button></ion-toolbar
+  ></ion-header
+>
+<ion-content
+  ><main class="purchases-page">
+    <section class="purchase-card">
+      <p class="eyebrow">ABASTECIMIENTO</p>
+      <h1>Órdenes de compra</h1>
+      @if (orderCatalogAvailable) {
+      <p class="muted">
+        Guarda una orden y envíala al proveedor; el inventario solo cambia al registrar una recepción.
+      </p>
+      @if (supplierCatalogAvailable) {
+      <div class="line-add">
+        <ion-item
+          ><ion-select
+            label="Proveedor de la orden"
+            [(ngModel)]="supplierId"
+            (ngModelChange)="selectSupplier($event)"
+            interface="popover"
+          >
+            @for (savedSupplier of suppliers; track savedSupplier.id) {
+            <ion-select-option [value]="savedSupplier.id">{{ savedSupplier.name }}</ion-select-option> }
+          </ion-select></ion-item
+        ><ion-item><ion-input label="Entrega estimada" type="date" [(ngModel)]="expectedDate"></ion-input></ion-item>
+      </div>
+      <ion-item><ion-input label="Nota de compra" [(ngModel)]="note" maxlength="500"></ion-input></ion-item>
+      <div class="line-add">
+        <ion-item
+          ><ion-select label="Producto" [(ngModel)]="selectedProduct" interface="popover">
+            @for (product of products; track product.product_id) {
+            <ion-select-option [value]="product.product_id">{{ product.name }}</ion-select-option> }
+          </ion-select></ion-item
+        ><ion-button [disabled]="!selectedProduct" (click)="addLine()">Agregar partida</ion-button>
+      </div>
+      @for (line of lines; track line.product.product_id) {
+      <div class="purchase-line">
+        <strong>{{ line.product.name }}</strong>
+        <ion-item
+          ><ion-input
+            label="Cantidad"
+            type="number"
+            min="0.001"
+            [step]="1 / (10 ** line.product.quantity_precision)"
+            [(ngModel)]="line.quantity"
+          ></ion-input
+        ></ion-item>
+        <ion-item
+          ><ion-input
+            label="Costo unitario MXN"
+            type="number"
+            min="0"
+            step="0.01"
+            [(ngModel)]="line.unitCost"
+          ></ion-input
+        ></ion-item>
+        <ion-button fill="clear" color="danger" (click)="removeLine(line.product.product_id)">Quitar</ion-button>
+      </div>
+      }
+      <div class="submit-row">
+        <strong>Estimado: {{ money(totalCents) }}</strong
+        ><ion-button [disabled]="loading || !supplierId || !lines.length" (click)="saveOrder()"
+          >Guardar borrador</ion-button
+        >
+      </div>
+      } @else {
+      <p class="muted">El catálogo de proveedores necesita la migración 20261219.</p>
+      }
+      <h2>Órdenes recientes</h2>
+      @for (order of orders; track order.id) {
+      <div class="receipt-row">
+        <span
+          ><strong>{{ order.supplier_name }}</strong> · {{ order.status }} · {{ order.created_at | date:'short' }}<br />{{
+          money(order.total_cost_cents) }}</span
+        >
+        @if (order.status === 'draft') {
+        <ion-button size="small" fill="outline" [disabled]="loading" (click)="editOrder(order)">Editar</ion-button>
+        <ion-button size="small" [disabled]="loading" (click)="submitOrder(order)">Enviar</ion-button> } @if
+        (order.status === 'ordered' || order.status === 'partially_received') {
+        <ion-button size="small" [disabled]="loading" (click)="openReceiving(order)">Recibir</ion-button> } @if
+        (order.status === 'draft' || order.status === 'ordered' || order.status === 'partially_received') {
+        <ion-button size="small" fill="clear" color="danger" [disabled]="loading" (click)="cancelOrder(order)"
+          >Cancelar</ion-button
+        >
+        }
+      </div>
+      } @empty {
+      <p>Aún no hay órdenes.</p>
+      } @if (receivingOrder) {
+      <section class="supplier-editor">
+        <h2>Recibir: {{ receivingOrder.supplier_name }}</h2>
+        @for (item of receivingItems; track item.product_id) {
+        <div class="purchase-line">
+          <span
+            >{{ item.product_name }} · faltan {{ (item.quantity_ordered_milli - item.quantity_received_milli) / 1000 }}
+            {{ item.unit }}</span
+          >
+          <ion-item
+            ><ion-input
+              label="Cantidad recibida"
+              type="number"
+              min="0"
+              [max]="(item.quantity_ordered_milli-item.quantity_received_milli)/1000"
+              [step]="1 / (10 ** item.quantity_precision)"
+              [(ngModel)]="receiveQuantities[item.product_id]"
+            ></ion-input
+          ></ion-item>
+        </div>
+        } <ion-button [disabled]="loading" (click)="receiveOrder()">Registrar recepción</ion-button
+        ><ion-button fill="clear" (click)="receivingOrder = null">Cerrar</ion-button>
+      </section>
+      } } @else {
+      <p class="muted">
+        Para activar órdenes de compra, aplica las migraciones 20261219 y 20261227. La recepción directa sigue
+        disponible abajo.
+      </p>
+      }
+    </section>
+    @if (error) {
+    <p class="error" role="alert">{{ error }}</p>
+    } @if (message) {
+    <p class="success" role="status">{{ message }}</p>
+    }
+    <section class="purchase-card">
+      <p class="eyebrow">ENTRADA DE INVENTARIO</p>
+      <h1>Registrar recepción</h1>
+      @if (supplierCatalogAvailable) {
+      <div class="line-add">
+        <ion-item
+          ><ion-select
+            label="Seleccionar proveedor guardado"
+            [(ngModel)]="supplierId"
+            (ngModelChange)="selectSupplier($event)"
+            interface="popover"
+          >
+            <ion-select-option value="">Capturar proveedor manualmente</ion-select-option>
+            @for (savedSupplier of suppliers; track savedSupplier.id) {
+            <ion-select-option [value]="savedSupplier.id">{{ savedSupplier.name }}</ion-select-option>
+            }
+          </ion-select></ion-item
+        ><ion-button fill="outline" (click)="showSuppliers = !showSuppliers">Proveedores</ion-button>
+        <ion-button (click)="editSupplier()">Nuevo proveedor</ion-button>
+      </div>
+      } @else {
+      <p class="muted">
+        El catálogo de proveedores requiere aplicar la migración 20261219. Puedes capturar el nombre manualmente.
+      </p>
+      } @if (supplierDraft) {
+      <section class="supplier-editor">
+        <h2>{{ suppliers.some((item) => item.id === supplierDraft?.id) ? 'Editar proveedor' : 'Nuevo proveedor' }}</h2>
+        <ion-item><ion-input label="Nombre" [(ngModel)]="supplierDraft.name" maxlength="200"></ion-input></ion-item>
+        <div class="line-add">
+          <ion-item><ion-input label="RFC" [(ngModel)]="supplierDraft.tax_id" maxlength="30"></ion-input></ion-item>
+          <ion-item><ion-input label="Teléfono" [(ngModel)]="supplierDraft.phone" maxlength="40"></ion-input></ion-item>
+          <ion-item
+            ><ion-input label="Correo" type="email" [(ngModel)]="supplierDraft.email" maxlength="254"></ion-input
+          ></ion-item>
+        </div>
+        <ion-item><ion-input label="Notas" [(ngModel)]="supplierDraft.notes" maxlength="1000"></ion-input></ion-item>
+        <ion-button [disabled]="loading || !supplierDraft.name.trim()" (click)="saveSupplier()"
+          >Guardar proveedor</ion-button
+        >
+        <ion-button fill="clear" color="medium" (click)="supplierDraft = null">Cerrar</ion-button>
+      </section>
+      } @if (showSuppliers && supplierCatalogAvailable) {
+      <div class="supplier-list">
+        @for (savedSupplier of suppliers; track savedSupplier.id) {
+        <div class="supplier-row">
+          <span>{{ savedSupplier.name }} @if (savedSupplier.tax_id) { · {{ savedSupplier.tax_id }} }</span>
+          <ion-button size="small" fill="clear" (click)="editSupplier(savedSupplier)">Editar</ion-button>
+          <ion-button
+            size="small"
+            fill="clear"
+            color="danger"
+            [disabled]="loading"
+            (click)="deactivateSupplier(savedSupplier)"
+            >Desactivar</ion-button
+          >
+        </div>
+        } @empty {
+        <p>Aún no hay proveedores registrados.</p>
+        }
+      </div>
+      }
+      <ion-item
+        ><ion-input label="Proveedor" [(ngModel)]="supplier" (ngModelChange)="resetDraft()" maxlength="200"></ion-input
+      ></ion-item>
+      <ion-item
+        ><ion-input label="Nota" [(ngModel)]="note" (ngModelChange)="resetDraft()" maxlength="500"></ion-input
+      ></ion-item>
+      <div class="line-add">
+        <ion-item
+          ><ion-select label="Producto con inventario" [(ngModel)]="selectedProduct" interface="popover"
+            >@for (product of products; track product.product_id) {
+            <ion-select-option [value]="product.product_id"
+              >{{ product.name }} · {{ product.on_hand_milli / 1000 }} {{ product.unit }}</ion-select-option
+            >
+            }</ion-select
+          ></ion-item
+        ><ion-button [disabled]="!selectedProduct" (click)="addLine()">Agregar</ion-button>
+      </div>
+      @for (line of lines; track line.product.product_id) {
+      <div class="purchase-line">
+        <strong>{{ line.product.name }}</strong
+        ><ion-item
+          ><ion-input
+            label="Cantidad"
+            type="number"
+            min="0.001"
+            [step]="1 / (10 ** line.product.quantity_precision)"
+            [(ngModel)]="line.quantity"
+            (ngModelChange)="resetDraft()"
+          ></ion-input></ion-item
+        ><ion-item
+          ><ion-input
+            label="Costo unitario MXN"
+            type="number"
+            min="0"
+            step="0.01"
+            [(ngModel)]="line.unitCost"
+            (ngModelChange)="resetDraft()"
+          ></ion-input></ion-item
+        ><ion-button color="danger" fill="clear" (click)="removeLine(line.product.product_id)">Quitar</ion-button>
+      </div>
+      }
+      <div class="submit-row">
+        <strong>Total: {{ money(totalCents) }}</strong
+        ><ion-button [disabled]="!canSubmit" (click)="submit()"
+          >{{ loading ? 'Guardando…' : 'Confirmar recepción' }}</ion-button
+        >
+      </div>
+      @if (!products.length) {
+      <p>Activa el seguimiento de inventario de los productos desde el módulo Inventario para recibir existencias.</p>
+      }
+    </section>
+    <section class="purchase-card">
+      <h2>Recepciones recientes</h2>
+      @for (receipt of receipts; track receipt.id) {
+      <div class="receipt-row">
+        <span>{{ receipt.supplier_name }} · {{ receipt.received_at | date:'short' }}</span
+        ><strong>{{ money(receipt.total_cost_cents) }}</strong>
+      </div>
+      } @empty {
+      <p>Aún no hay recepciones.</p>
+      }
+    </section>
+  </main></ion-content
+>

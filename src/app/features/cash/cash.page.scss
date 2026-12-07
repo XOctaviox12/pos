@@ -1,0 +1,48 @@
+.cash-page {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 24px;
+  display: grid;
+  gap: 18px;
+}
+.cash-card {
+  background: var(--ion-card-background, #fff);
+  border: 1px solid var(--ion-color-light-shade);
+  border-radius: 16px;
+  padding: 20px;
+}
+.cash-card h1 {
+  font-size: 1.5rem;
+  margin: 8px 0 16px;
+}
+.eyebrow {
+  color: var(--ion-color-medium);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.movement-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+.movement-form ion-item {
+  flex: 1 1 180px;
+}
+.movement-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--ion-color-light);
+}
+.success {
+  color: var(--ion-color-success);
+}
+.error {
+  color: var(--ion-color-danger);
+}
+.notice {
+  color: var(--ion-color-warning-shade);
+}

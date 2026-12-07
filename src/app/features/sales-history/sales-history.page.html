@@ -1,0 +1,198 @@
+<ion-header class="no-print"
+  ><ion-toolbar
+    ><ion-title>Historial de ventas</ion-title
+    ><ion-button slot="end" fill="clear" (click)="back()">Inicio</ion-button></ion-toolbar
+  ></ion-header
+>
+<ion-content class="no-print"
+  ><main class="history-page">
+    @if (notice) {
+    <p class="success" role="status">{{ notice }}</p>
+    } @if (error) {
+    <p class="error" role="alert">{{ error }}</p>
+    }
+    <section class="history-card">
+      <div class="filters">
+        <ion-item><ion-input label="Desde" type="date" [(ngModel)]="from"></ion-input></ion-item
+        ><ion-item><ion-input label="Hasta" type="date" [(ngModel)]="to"></ion-input></ion-item
+        ><ion-button [disabled]="loading" (click)="load()">Consultar</ion-button>
+      </div>
+      <ion-button fill="outline" (click)="openPrinterSettings()">Configurar impresora de tickets</ion-button>
+      @if (showPrinterSettings) {
+      <div class="printer-settings">
+        <h2>Impresora por sucursal y dispositivo</h2>
+        <ion-item>
+          <ion-select label="Conexión" [(ngModel)]="printerMode" interface="popover">
+            <ion-select-option value="tcp">Red (TCP 9100)</ion-select-option>
+            <ion-select-option value="share">Impresora compartida de Windows</ion-select-option>
+          </ion-select>
+        </ion-item>
+        @if (printerMode === 'tcp') {
+        <div class="printer-fields">
+          <ion-item
+            ><ion-input label="IP o nombre de red" [(ngModel)]="printerHost" placeholder="192.168.1.50"></ion-input
+          ></ion-item>
+          <ion-item
+            ><ion-input label="Puerto" type="number" min="1" max="65535" [(ngModel)]="printerPort"></ion-input
+          ></ion-item>
+        </div>
+        } @else {
+        <div class="printer-fields">
+          <ion-item><ion-input label="Nombre compartido" [(ngModel)]="printerName"></ion-input></ion-item>
+          <ion-item
+            ><ion-input label="Equipo" [(ngModel)]="printerComputer" placeholder="localhost"></ion-input
+          ></ion-item>
+        </div>
+        }
+        <ion-item>
+          <ion-select label="Ancho de papel" [(ngModel)]="printerColumns" interface="popover">
+            <ion-select-option [value]="32">58 mm</ion-select-option>
+            <ion-select-option [value]="48">80 mm</ion-select-option>
+          </ion-select>
+        </ion-item>
+        <p>Sin puente de impresora, se abrirá el diálogo de impresión del sistema.</p>
+        <ion-button (click)="savePrinterSettings()">Guardar en este dispositivo</ion-button>
+      </div>
+      } @if (loading) {
+      <p>Cargando ventas…</p>
+      } @else { @for (sale of sales; track sale.id) {
+      <article class="sale-card">
+        <header>
+          <div>
+            <strong>{{ sale.created_at | date:'medium' }}</strong
+            ><small>Folio {{ sale.id.slice(0, 8) }} · {{ saleStatus(sale.status) }}</small>
+          </div>
+          <div class="sale-total">
+            <strong>{{ money(sale.total_cents) }}</strong> @if (sale.returns.length) {
+            <small
+              >Devuelto {{ money(returnedTotal(sale)) }} · neto {{ money(sale.total_cents - returnedTotal(sale))
+              }}</small
+            >
+            }
+          </div>
+        </header>
+        @for (item of sale.items; track $index) {
+        <div class="sale-line">
+          <span>{{ item.product_name }} · {{ (item.quantity_milli / 1000).toFixed(3) }} {{ item.unit }}</span
+          ><span>{{ money(item.total_cents) }}</span>
+        </div>
+        } @for (payment of sale.payments; track $index) {
+        <p class="payment">
+          Pago {{ payment.method }} · {{ money(payment.amount_cents) }} @if (payment.change_cents) { · Cambio {{
+          money(payment.change_cents) }} }
+        </p>
+        }
+        <ion-button fill="outline" size="small" (click)="print(sale)">Imprimir recibo</ion-button>
+        @if (sale.status === 'completed' && auth.can('sales.cancel')) {
+        <ion-button fill="outline" color="danger" size="small" [disabled]="loading" (click)="voidSale(sale)">
+          Cancelar venta
+        </ion-button>
+        } @if (returnHistoryAvailable && (sale.status === 'completed' || sale.status === 'partially_refunded') &&
+        auth.can('sales.cancel')) {
+        <ion-button fill="outline" size="small" [disabled]="loading" (click)="startReturn(sale)"
+          >Devolver productos</ion-button
+        >
+        } @if (!returnHistoryAvailable && sale.status === 'completed' && auth.can('sales.cancel')) {
+        <small class="muted">Las devoluciones parciales requieren migración 20261229.</small>
+        } @if (sale.returns.length) {
+        <div class="return-history">
+          <strong>Devoluciones</strong>
+          @for (saleReturn of sale.returns; track saleReturn.id) {
+          <div class="return-entry">
+            <span
+              >{{ saleReturn.created_at | date:'short' }} · {{ saleReturn.reason }} · {{ money(saleReturn.total_cents)
+              }}</span
+            >
+            @for (item of saleReturn.items; track $index) {
+            <small
+              >{{ item.product_name }} · {{ (item.quantity_milli / 1000).toFixed(3) }} · {{ money(item.amount_cents)
+              }}</small
+            >
+            } @for (payment of saleReturn.payments; track payment.method) {
+            <small
+              >Reembolso {{ payment.method }} · {{ money(payment.amount_cents) }} · {{ payment.external_status ===
+              'pending' ? 'pendiente fuera del POS' : payment.external_status === 'confirmed' ? 'confirmado' : 'caja'
+              }}</small
+            >
+            @if (payment.external_status === 'pending' && payment.method !== 'cash' && auth.can('sales.cancel')) {
+            <ion-button
+              size="small"
+              fill="clear"
+              [disabled]="loading"
+              (click)="confirmExternalRefund(sale, saleReturn, payment.method)"
+              >Confirmar en {{ payment.method }}</ion-button
+            >
+            } }
+          </div>
+          }
+        </div>
+        } @if (returningSale?.id === sale.id) {
+        <div class="return-editor">
+          <h3>Devolución parcial · {{ sale.id.slice(0, 8) }}</h3>
+          @for (item of returnableItems; track item.id) {
+          <label class="return-line"
+            ><span
+              >{{ item.product_name }} · restan {{ (item.remaining_quantity_milli /
+              1000).toFixed(item.quantity_precision) }} {{ item.unit }}</span
+            >
+            <input
+              type="number"
+              min="0"
+              [max]="item.remaining_quantity_milli / 1000"
+              [step]="1 / (10 ** item.quantity_precision)"
+              [(ngModel)]="returnQuantities[item.id]"
+              (ngModelChange)="refreshReturnRequest()"
+            />
+          </label>
+          }
+          <ion-textarea
+            label="Motivo de devolución"
+            maxlength="500"
+            [(ngModel)]="returnReason"
+            (ngModelChange)="refreshReturnRequest()"
+          ></ion-textarea>
+          <small
+            >El POS calcula el monto y lo distribuye entre los medios originales. Los reembolsos a tarjeta/transferencia
+            quedan pendientes hasta registrar su referencia externa.</small
+          >
+          <div class="return-actions">
+            <ion-button fill="clear" (click)="closeReturn()">Cerrar</ion-button
+            ><ion-button [disabled]="loading" (click)="submitReturn()">Registrar devolución</ion-button>
+          </div>
+        </div>
+        }
+      </article>
+      } @empty {
+      <p>No hay ventas para el periodo seleccionado.</p>
+      } } @if (sales.length === 200) {
+      <p>Se muestran hasta 200 ventas; acota las fechas para consultar otro periodo.</p>
+      }
+    </section>
+  </main></ion-content
+>
+@if (printingSale; as sale) {
+<section class="receipt-print">
+  <div class="receipt-head">
+    <h1>{{ auth.activeOrganization()?.name }}</h1>
+    <p>{{ auth.activeBranch()?.name }}</p>
+    <p>Recibo de venta · {{ sale.created_at | date:'medium' }}</p>
+    <p>Folio {{ sale.id }}</p>
+  </div>
+  @for (item of sale.items; track $index) {
+  <div class="sale-line">
+    <span>{{ item.product_name }} × {{ (item.quantity_milli / 1000).toFixed(3) }}</span
+    ><strong>{{ money(item.total_cents) }}</strong>
+  </div>
+  } @for (payment of sale.payments; track $index) {
+  <p>Pago {{ payment.method }}: {{ money(payment.amount_cents) }}</p>
+  @if (payment.change_cents) {
+  <p>Cambio: {{ money(payment.change_cents) }}</p>
+  } }
+  <p>Subtotal: {{ money(sale.subtotal_cents) }}</p>
+  @if (sale.tax_cents) {
+  <p>Impuestos: {{ money(sale.tax_cents) }}</p>
+  }
+  <h2>Total {{ money(sale.total_cents) }}</h2>
+  <ion-button class="no-print" (click)="clearPrint()">Cerrar recibo</ion-button>
+</section>
+}
